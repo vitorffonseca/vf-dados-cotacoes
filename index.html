@@ -716,13 +716,13 @@ function table(g){
 function dyC(c){const P=D.prov12,v=c.id==='acoes'?[P.acoes,c.g[0].valor,'R$ ','carteira direta']:c.id==='fiis'?[P.fiis,c.valor,'R$ ','classe']:c.id==='ext'?[P.extUsd,c.g[0].valor/D.usd,'US$ ','stocks e ETFs']:null;
  return v&&v[0]!=null?`<span class="m num x" title="Proventos recebidos nos últimos 12 meses (${v[3]}) sobre o valor atual"><small>DY 12m</small>${pct(v[0]/v[1],1)} · ${v[2]}${num(v[0],0)}</span>`:''}
 function posicoes(menuOf){
- [...D.acoes,...D.exterior].forEach(r=>{if(r.teto0===undefined)r.teto0=r.teto;const o=ST.tetos[r.t];r.teto=o&&o.v!=null?o.v:r.teto0;r.desc=r.teto?(r.preco-r.teto)/r.teto:null});
+ [...D.acoes,...D.exterior].forEach(r=>{if(r.teto0===undefined)r.teto0=r.teto;const o=ST.tetos[r.t];r.teto=o&&o.v!=null?o.v:r.teto0;r.desc=r.teto?(r.preco-r.teto)/r.teto:null;if(D.acoes.includes(r)&&/^(Índice|Caixa)$/.test(r.setor||'')){r.teto=r.preco;r.desc=0}});
  const open=store.get('open',['rf','acoes','fiis','ext','caixa']);
  $('#app').innerHTML=`<div class="ph"><div><h2 style="font-size:18px">Posições abertas</h2><div class="sub">Clique no título da coluna para ordenar e arraste a borda direita do título para mudar a largura. Em Colunas tu escolhe o que aparece. Passe o mouse na nota de risco para ver os quatro critérios. Clique no nome do ativo para marcar em amarelo ou vermelho, e no preço-teto para editar com anotação.${window.COT_AP?' <i class="cotd on"></i> ao lado do preço ou do valor: atualizado pelo robô. <i class="cotd"></i>: valor do último fechamento.':''}</div></div></div>`+
  CLS.filter(c=>c.valor).map(c=>`<details class="cls" data-c="${c.id}" ${open.includes(c.id)?'open':''}><summary><i class="dot" style="background:var(${c.c})"></i><span class="nm">${c.nm}</span>
  <span class="m num"><small>Valor</small>${brl(c.valor)}</span><span class="m num x"><small>% global</small>${pct(c.valor/TOTAL)}</span><span class="m num x"><small>Aberta</small><span class="${sg(c.rent)}">${brl(c.rent,0)}</span></span><span class="m num x"><small>Encerrada</small><span class="${sg(ENC[c.id])}">${brl(ENC[c.id],0)}</span></span><span class="m num"><small>Rent. total</small><b class="${sg(c.rent+ENC[c.id])}">${brl(c.rent+ENC[c.id],0)}</b></span>${dyC(c)}<span class="m x"><small>Risco</small>${riskPill(c.risco)}</span></summary>${c.g.map(table).join('')}</details>`).join('');
  const app=$('#app');
- const keep=m=>{const y=scrollY;posicoes(m);scrollTo(0,y)};
+ const keep=m=>{const y=scrollY,sl={};document.querySelectorAll('.grp').forEach(g=>{const t=g.querySelector('.tw');if(t)sl[g.dataset.g]=t.scrollLeft});posicoes(m);document.querySelectorAll('.grp').forEach(g=>{const t=g.querySelector('.tw');if(t&&sl[g.dataset.g])t.scrollLeft=sl[g.dataset.g]});scrollTo(0,y)};
  app.onpointerdown=e=>{const h=e.target.closest('.rs');if(!h)return;e.preventDefault();const th=h.parentElement,tb=th.closest('table'),gid=th.closest('.grp').dataset.g,ths=[...tb.querySelectorAll('th')];
   if(!colW[gid]){colW[gid]={};ths.forEach(x=>colW[gid][x.dataset.k]=x.offsetWidth)}
   const W=colW[gid],k=th.dataset.k,x0=e.clientX,w0=W[k]||110;
