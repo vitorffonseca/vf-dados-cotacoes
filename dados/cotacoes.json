@@ -4,391 +4,391 @@
    "p": 174.01,
    "ant": 174.49,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "BOVA11"
+   "f": "brapi"
   },
   "DIVO11": {
    "p": 126.81,
    "ant": 126.77,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "DIVO11"
+   "f": "brapi"
   },
   "SMAL11": {
    "p": 109.7,
    "ant": 108,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "SMAL11"
+   "f": "brapi"
   },
   "BITH11": {
    "p": 75.2,
    "ant": 77.02,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "BITH11"
+   "f": "brapi"
   },
   "LFTB11": {
    "p": 129.7,
    "ant": 129.28,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "LFTB11"
+   "f": "brapi"
   },
   "TTEN3": {
    "p": 11.81,
    "ant": 11.72,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "TTEN3"
+   "f": "brapi"
   },
   "KLBN4": {
    "p": 3.36,
    "ant": 3.41,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "KLBN4"
+   "f": "brapi"
   },
   "GMAT3": {
    "p": 4.54,
    "ant": 4.3,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "GMAT3"
+   "f": "brapi"
   },
   "SMFT3": {
    "p": 21.05,
    "ant": 20.33,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "SMFT3"
+   "f": "brapi"
   },
   "VTRU3": {
    "p": 15.08,
    "ant": 14.68,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "VTRU3"
+   "f": "brapi"
   },
   "ANIM3": {
    "p": 3.02,
    "ant": 2.73,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "ANIM3"
+   "f": "brapi"
   },
   "SEER3": {
    "p": 12.09,
    "ant": 11.82,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "SEER3"
+   "f": "brapi"
   },
   "INBR34": {
    "p": 26.77,
    "ant": 25.7,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "INBR34"
+   "f": "brapi"
   },
   "BPAC11": {
    "p": 60.27,
    "ant": 59.04,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "BPAC11"
+   "f": "brapi"
   },
   "BBAS3": {
    "p": 16.9,
    "ant": 16.54,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "BBAS3"
+   "f": "brapi"
   },
   "BRBI11": {
    "p": 11.68,
    "ant": 11.12,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "BRBI11"
+   "f": "brapi"
   },
   "MRVE3": {
    "p": 5.92,
    "ant": 5.33,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "MRVE3"
+   "f": "brapi"
   },
   "MDNE3": {
    "p": 20.49,
    "ant": 19.07,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "MDNE3"
+   "f": "brapi"
   },
   "CYRE3": {
    "p": 22.35,
    "ant": 21,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "CYRE3"
+   "f": "brapi"
   },
   "EVEN3": {
    "p": 3.64,
    "ant": 3.47,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "EVEN3"
+   "f": "brapi"
   },
   "MELK3": {
    "p": 2.29,
    "ant": 2.25,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "MELK3"
+   "f": "brapi"
   },
   "ALOS3": {
    "p": 28.84,
    "ant": 27.8,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "ALOS3"
+   "f": "brapi"
   },
   "SHUL4": {
    "p": 4.16,
    "ant": 4.16,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "SHUL4"
+   "f": "brapi"
   },
   "POMO4": {
    "p": 3.78,
    "ant": 3.62,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "POMO4"
+   "f": "brapi"
   },
   "MOVI3": {
    "p": 7.57,
    "ant": 6.76,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "MOVI3"
+   "f": "brapi"
   },
   "VAMO3": {
    "p": 3.32,
    "ant": 3.09,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "VAMO3"
+   "f": "brapi"
   },
   "VALE3": {
    "p": 57.19,
    "ant": 58.73,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "VALE3"
+   "f": "brapi"
   },
   "BRAV3": {
    "p": 13.46,
    "ant": 13.24,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "BRAV3"
+   "f": "brapi"
   },
   "PRIO3": {
    "p": 61.93,
    "ant": 62.45,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "PRIO3"
+   "f": "brapi"
   },
   "OPCT3": {
    "p": 8.81,
    "ant": 8.97,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "OPCT3"
+   "f": "brapi"
   },
   "PETR4": {
    "p": 42.14,
    "ant": 43.19,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "PETR4"
+   "f": "brapi"
   },
   "PFRM3": {
    "p": 7.43,
    "ant": 7.41,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "PFRM3"
+   "f": "brapi"
   },
   "VLID3": {
    "p": 16.1,
    "ant": 16,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "VLID3"
+   "f": "brapi"
   },
   "SBSP3": {
    "p": 29.95,
    "ant": 30.35,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "SBSP3"
+   "f": "brapi"
   },
   "CPLE3": {
    "p": 16.22,
    "ant": 16.09,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "CPLE3"
+   "f": "brapi"
   },
   "AXIA3": {
    "p": 50.67,
    "ant": 48.77,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "AXIA3"
+   "f": "brapi"
   },
   "LREN3": {
    "p": 10.4,
    "ant": 10.02,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "LREN3"
+   "f": "brapi"
   },
   "VIVA3": {
    "p": 17.81,
    "ant": 16.54,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "VIVA3"
+   "f": "brapi"
   },
   "AURA33": {
    "p": 126.2,
    "ant": 125.1,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "AURA33"
+   "f": "brapi"
   },
   "VILG11": {
    "p": 91.7,
    "ant": 89.67,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "VILG11"
+   "f": "brapi"
   },
   "XPLG11": {
    "p": 91.55,
    "ant": 90.8,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "XPLG11"
+   "f": "brapi"
   },
   "BTLG11": {
    "p": 97.8,
    "ant": 96.5,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "BTLG11"
+   "f": "brapi"
   },
   "HGLG11": {
    "p": 146.3,
    "ant": 144.97,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "HGLG11"
+   "f": "brapi"
   },
   "HGRU11": {
    "p": 117.29,
    "ant": 115.88,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "HGRU11"
+   "f": "brapi"
   },
   "ALZR11": {
    "p": 9.89,
    "ant": 9.58,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "ALZR11"
+   "f": "brapi"
   },
   "TRXF11": {
    "p": 57.07,
    "ant": 54.36,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "TRXF11"
+   "f": "brapi"
   },
   "HSML11": {
    "p": 83.61,
    "ant": 80,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "HSML11"
+   "f": "brapi"
   },
   "XPML11": {
    "p": 90.25,
    "ant": 85.5,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "XPML11"
+   "f": "brapi"
   },
   "HGBS11": {
    "p": 17.81,
    "ant": 16.85,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "HGBS11"
+   "f": "brapi"
   },
   "KORE11": {
    "p": 66.1,
    "ant": 65.44,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "KORE11"
+   "f": "brapi"
   },
   "VGHF11": {
    "p": 4.2,
    "ant": 3.99,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "VGHF11"
+   "f": "brapi"
   },
   "KNHF11": {
    "p": 89.75,
    "ant": 87.83,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "KNHF11"
+   "f": "brapi"
   },
   "RINV11": {
    "p": 98,
    "ant": 97.14,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "RINV11"
+   "f": "brapi"
   },
   "RBRX11": {
    "p": 6.79,
    "ant": 6.52,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "RBRX11"
+   "f": "brapi"
   },
   "CYCR11": {
    "p": 8.25,
    "ant": 7.96,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "CYCR11"
+   "f": "brapi"
   },
   "KNSC11": {
    "p": 8.47,
    "ant": 8.35,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "KNSC11"
+   "f": "brapi"
   },
   "HGCR11": {
    "p": 89.35,
    "ant": 87.66,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "HGCR11"
+   "f": "brapi"
   },
   "AFHI11": {
    "p": 93,
    "ant": 91.85,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "AFHI11"
+   "f": "brapi"
   },
   "JSCR11": {
    "p": 7.81,
    "ant": 7.68,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "JSCR11"
+   "f": "brapi"
   },
   "CDII11": {
    "p": 89.8,
    "ant": 88.4,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "CDII11"
+   "f": "brapi"
   },
   "JURO11": {
    "p": 93.06,
    "ant": 90.16,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "JURO11"
+   "f": "brapi"
   },
   "CPTI11": {
    "p": 78.67,
    "ant": 75.4,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "CPTI11"
+   "f": "brapi"
   },
   "KNCA11": {
    "p": 84.85,
    "ant": 83.4,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "KNCA11"
+   "f": "brapi"
   },
   "CRAA11": {
    "p": 85.72,
    "ant": 84.3,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "CRAA11"
+   "f": "brapi"
   },
   "FGAA11": {
    "p": 7.95,
    "ant": 7.85,
    "t": "2026-11-28T05:25:12.000Z",
-   "sym": "FGAA11"
+   "f": "brapi"
   }
  },
  "indices": {
@@ -397,6 +397,14 @@
    "ant": 176799.84,
    "t": "2026-11-27T21:18:00.000Z",
    "sym": "^BVSP"
+  },
+  "IBOV": {
+   "p": 176573.34,
+   "ant": 176799.84,
+   "t": "2026-11-27T21:18:00.000Z"
+  },
+  "IFIX": {
+   "p": 3664.06
   }
  },
  "ibovDia": {
@@ -446,8 +454,542 @@
   "p": 5.543,
   "d": "2026-11-27"
  },
- "atualizado": "2026-11-28T18:19:23.924Z",
- "erros": [
-  "lista do banco: HTTP 404 {\n  \"error\": {\n    \"code\": 404,\n    \"message\": \"Document \\\"projects/vf-controle-de-investimentos/databases/(default)/documents/publico/ativos\\\" not fo"
- ]
+ "atualizado": "2026-11-28T18:54:05.236Z",
+ "erros": [],
+ "ext": {
+  "IBIT": {
+   "p": 33.86,
+   "f": "google"
+  },
+  "TFLO": {
+   "p": 50.67,
+   "f": "google"
+  },
+  "ARGT": {
+   "p": 69.83,
+   "f": "google"
+  },
+  "CROX": {
+   "p": 162.02,
+   "f": "google"
+  },
+  "CELH": {
+   "p": 30.21,
+   "f": "google"
+  },
+  "BKNG": {
+   "p": 150.39,
+   "f": "google"
+  },
+  "V": {
+   "p": 429.56,
+   "f": "google"
+  },
+  "MA": {
+   "p": 666.96,
+   "f": "google"
+  },
+  "PRIM": {
+   "p": 58.02,
+   "f": "google"
+  },
+  "BN": {
+   "p": 41.37,
+   "f": "google"
+  },
+  "HALO": {
+   "p": 94.8,
+   "f": "google"
+  },
+  "TSM": {
+   "p": 353.34,
+   "f": "google"
+  },
+  "ADSK": {
+   "p": 251.88,
+   "f": "google"
+  },
+  "META": {
+   "p": 628.96,
+   "f": "google"
+  },
+  "QQQ": {
+   "p": 650.99,
+   "f": "google"
+  },
+  "KWEB": {
+   "p": 22.11,
+   "f": "google"
+  },
+  "ASML": {
+   "p": 1325.82,
+   "f": "google"
+  },
+  "NVDA": {
+   "p": 150.49,
+   "f": "google"
+  },
+  "LIN": {
+   "p": 532.61,
+   "f": "google"
+  },
+  "DRAM": {
+   "p": 37.57,
+   "f": "google"
+  },
+  "NFLX": {
+   "p": 60.93,
+   "f": "google"
+  }
+ },
+ "cad": {
+  "DÓLAR": {
+   "cls": "01 Moeda",
+   "setor": "",
+   "vp": null
+  },
+  "IBIT": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "BOVA11": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "DIVO11": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "SMAL11": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "BITH11": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "TFLO": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "LFTB11": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "ARGT": {
+   "cls": "02 ETF",
+   "setor": "",
+   "vp": null
+  },
+  "TTEN3": {
+   "cls": "03 Ações",
+   "setor": "003 Agro",
+   "vp": null
+  },
+  "KLBN4": {
+   "cls": "03 Ações",
+   "setor": "003 Celulose",
+   "vp": null
+  },
+  "GMAT3": {
+   "cls": "03 Ações",
+   "setor": "003 Consumo",
+   "vp": null
+  },
+  "SMFT3": {
+   "cls": "03 Ações",
+   "setor": "003 Consumo",
+   "vp": null
+  },
+  "VTRU3": {
+   "cls": "03 Ações",
+   "setor": "003 Educação",
+   "vp": null
+  },
+  "ANIM3": {
+   "cls": "03 Ações",
+   "setor": "003 Educação",
+   "vp": null
+  },
+  "SEER3": {
+   "cls": "03 Ações",
+   "setor": "003 Educação",
+   "vp": null
+  },
+  "INBR34": {
+   "cls": "03 Ações",
+   "setor": "003 Financeiro",
+   "vp": null
+  },
+  "BPAC11": {
+   "cls": "03 Ações",
+   "setor": "003 Financeiro",
+   "vp": null
+  },
+  "BBAS3": {
+   "cls": "03 Ações",
+   "setor": "003 Financeiro",
+   "vp": null
+  },
+  "BRBI11": {
+   "cls": "03 Ações",
+   "setor": "003 Financeiro",
+   "vp": null
+  },
+  "MRVE3": {
+   "cls": "03 Ações",
+   "setor": "003 Imobiliário",
+   "vp": null
+  },
+  "MDNE3": {
+   "cls": "03 Ações",
+   "setor": "003 Imobiliário",
+   "vp": null
+  },
+  "CYRE3": {
+   "cls": "03 Ações",
+   "setor": "003 Imobiliário",
+   "vp": null
+  },
+  "EVEN3": {
+   "cls": "03 Ações",
+   "setor": "003 Imobiliário",
+   "vp": null
+  },
+  "MELK3": {
+   "cls": "03 Ações",
+   "setor": "003 Imobiliário",
+   "vp": null
+  },
+  "ALOS3": {
+   "cls": "03 Ações",
+   "setor": "003 Shopping",
+   "vp": null
+  },
+  "SHUL4": {
+   "cls": "03 Ações",
+   "setor": "003 Indústria",
+   "vp": null
+  },
+  "POMO4": {
+   "cls": "03 Ações",
+   "setor": "003 Indústria",
+   "vp": null
+  },
+  "MOVI3": {
+   "cls": "03 Ações",
+   "setor": "003 Locadoras",
+   "vp": null
+  },
+  "VAMO3": {
+   "cls": "03 Ações",
+   "setor": "003 Locadoras",
+   "vp": null
+  },
+  "VALE3": {
+   "cls": "03 Ações",
+   "setor": "003 Metais",
+   "vp": null
+  },
+  "BRAV3": {
+   "cls": "03 Ações",
+   "setor": "003 Petróleo",
+   "vp": null
+  },
+  "PRIO3": {
+   "cls": "03 Ações",
+   "setor": "003 Petróleo",
+   "vp": null
+  },
+  "OPCT3": {
+   "cls": "03 Ações",
+   "setor": "003 Petróleo",
+   "vp": null
+  },
+  "PETR4": {
+   "cls": "03 Ações",
+   "setor": "003 Petróleo",
+   "vp": null
+  },
+  "PFRM3": {
+   "cls": "03 Ações",
+   "setor": "003 Saúde",
+   "vp": null
+  },
+  "VLID3": {
+   "cls": "03 Ações",
+   "setor": "003 Serviços",
+   "vp": null
+  },
+  "SBSP3": {
+   "cls": "03 Ações",
+   "setor": "003 Utilities",
+   "vp": null
+  },
+  "CPLE3": {
+   "cls": "03 Ações",
+   "setor": "003 Utilities",
+   "vp": null
+  },
+  "AXIA3": {
+   "cls": "03 Ações",
+   "setor": "003 Utilities",
+   "vp": null
+  },
+  "LREN3": {
+   "cls": "03 Ações",
+   "setor": "003 Varejo",
+   "vp": null
+  },
+  "VIVA3": {
+   "cls": "03 Ações",
+   "setor": "003 Varejo",
+   "vp": null
+  },
+  "CROX": {
+   "cls": "04 STOCK",
+   "setor": "004 Consumo",
+   "vp": null
+  },
+  "CELH": {
+   "cls": "04 STOCK",
+   "setor": "004 Consumo",
+   "vp": null
+  },
+  "BKNG": {
+   "cls": "04 STOCK",
+   "setor": "004 Consumo",
+   "vp": null
+  },
+  "V": {
+   "cls": "04 STOCK",
+   "setor": "004 Financeiro",
+   "vp": null
+  },
+  "MA": {
+   "cls": "04 STOCK",
+   "setor": "004 Financeiro",
+   "vp": null
+  },
+  "PRIM": {
+   "cls": "04 STOCK",
+   "setor": "004 Industrial",
+   "vp": null
+  },
+  "AURA33": {
+   "cls": "04 BDR",
+   "setor": "004 Ouro",
+   "vp": null
+  },
+  "BN": {
+   "cls": "04 STOCK",
+   "setor": "004 Propriedades",
+   "vp": null
+  },
+  "HALO": {
+   "cls": "04 STOCK",
+   "setor": "004 Saúde",
+   "vp": null
+  },
+  "TSM": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "ADSK": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "META": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "QQQ": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "KWEB": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "ASML": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "NVDA": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "LIN": {
+   "cls": "04 STOCK",
+   "setor": "004 Materiais Básicos",
+   "vp": null
+  },
+  "DRAM": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "NFLX": {
+   "cls": "04 STOCK",
+   "setor": "004 Tecnologia",
+   "vp": null
+  },
+  "IFIX": {
+   "cls": "05 FIIs",
+   "setor": "",
+   "vp": null
+  },
+  "VILG11": {
+   "cls": "05 FIIs",
+   "setor": "01 Logística",
+   "vp": 112.53
+  },
+  "XPLG11": {
+   "cls": "05 FIIs",
+   "setor": "01 Logística",
+   "vp": 105.5
+  },
+  "BTLG11": {
+   "cls": "05 FIIs",
+   "setor": "01 Logística",
+   "vp": 107.5
+  },
+  "HGLG11": {
+   "cls": "05 FIIs",
+   "setor": "01 Logística",
+   "vp": 162.74
+  },
+  "HGRU11": {
+   "cls": "05 FIIs",
+   "setor": "02 Híbrido",
+   "vp": 129.41
+  },
+  "ALZR11": {
+   "cls": "05 FIIs",
+   "setor": "02 Híbrido",
+   "vp": 10.64
+  },
+  "TRXF11": {
+   "cls": "05 FIIs",
+   "setor": "02 Híbrido",
+   "vp": 94.5
+  },
+  "HSML11": {
+   "cls": "05 FIIs",
+   "setor": "03 Shopping",
+   "vp": 104.89
+  },
+  "XPML11": {
+   "cls": "05 FIIs",
+   "setor": "03 Shopping",
+   "vp": 108.16
+  },
+  "HGBS11": {
+   "cls": "05 FIIs",
+   "setor": "03 Shopping",
+   "vp": 214.97
+  },
+  "KORE11": {
+   "cls": "05 FIIs",
+   "setor": "04 Escritórios",
+   "vp": 105.86
+  },
+  "VGHF11": {
+   "cls": "05 FIIs",
+   "setor": "05 Hedge Fund",
+   "vp": 8.49
+  },
+  "KNHF11": {
+   "cls": "05 FIIs",
+   "setor": "05 Hedge Fund",
+   "vp": 100.18
+  },
+  "RINV11": {
+   "cls": "05 FIIs",
+   "setor": "05 Hedge Fund",
+   "vp": 101.6
+  },
+  "RBRX11": {
+   "cls": "05 FIIs",
+   "setor": "05 Hedge Fund",
+   "vp": 9.91
+  },
+  "CYCR11": {
+   "cls": "05 FIIs",
+   "setor": "06 FII Papel",
+   "vp": 9.41
+  },
+  "KNSC11": {
+   "cls": "05 FIIs",
+   "setor": "06 FII Papel",
+   "vp": 9.04
+  },
+  "HGCR11": {
+   "cls": "05 FIIs",
+   "setor": "06 FII Papel",
+   "vp": 97.65
+  },
+  "AFHI11": {
+   "cls": "05 FIIs",
+   "setor": "06 FII Papel",
+   "vp": 94.55
+  },
+  "JSCR11": {
+   "cls": "05 FIIs",
+   "setor": "06 FII Papel",
+   "vp": 9.46
+  },
+  "CDII11": {
+   "cls": "05 FIIs",
+   "setor": "07 FI-Infra Papel",
+   "vp": 100.5
+  },
+  "JURO11": {
+   "cls": "05 FIIs",
+   "setor": "07 FI-Infra Papel",
+   "vp": 100
+  },
+  "CPTI11": {
+   "cls": "05 FIIs",
+   "setor": "07 FI-Infra Papel",
+   "vp": 93.5
+  },
+  "KNCA11": {
+   "cls": "05 FIIs",
+   "setor": "08 Fi-Agro Papel",
+   "vp": 102.74
+  },
+  "CRAA11": {
+   "cls": "05 FIIs",
+   "setor": "08 Fi-Agro Papel",
+   "vp": 101.8
+  },
+  "FGAA11": {
+   "cls": "05 FIIs",
+   "setor": "08 Fi-Agro Papel",
+   "vp": 9.41
+  }
+ },
+ "ifixDia": {
+  "2026-11-27": 3664.06
+ },
+ "usdMercado": {
+  "p": 5.56
+ },
+ "dia": "2026-11-27",
+ "alertas": []
 }
