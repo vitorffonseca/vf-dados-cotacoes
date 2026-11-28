@@ -3,10 +3,19 @@
 // Preços da B3 e Ibovespa: brapi. Exterior e IFIX: planilha (Google Finance).
 // Dólar PTAX, CDI e IPCA: Banco Central.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { execSync } from 'node:child_process';
 
 const TOKEN = process.env.BRAPI_TOKEN || '';
 const PLANILHA = 'https://docs.google.com/spreadsheets/d/1byfS8HkpArf9c_zcezHOWgfL8hLhubFzJlRv_sQTXx8/export?format=csv';
 const ARQ = 'dados/cotacoes.json';
+// Fundos: CNPJ -> nome (informe diário da CVM)
+const FUNDOS = {
+  '33.588.607/0001-93': 'Real Investor 70 Prev',
+  '17.400.251/0001-66': 'Organon FIC FIA',
+  '41.035.989/0001-56': 'Real Investor 100 XP Seg Advisory FIC Ações',
+  '45.756.473/0001-51': 'XP Balanceado FGTS Carteira Livre',
+  '47.086.209/0001-83': 'WHG Long Biased XP Seg Prev'
+};
 const erros = [], alertas = [];
 
 const lerJson = async (p, pad) => { try { return JSON.parse(await readFile(p, 'utf8')); } catch { return pad; } };
@@ -102,6 +111,47 @@ async function main() {
   }
   out.ext = next;
 
+  // 4b. Fundos pela CVM, uma vez por dia (o arquivo do mês é grande)
+  const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  out.fundos = out.fundos || {};
+  if (out.fundosDia !== hoje || process.env.FORCAR_FUNDOS) {
+    try {
+      const meses = [hoje.slice(0, 7).replace('-', '')];
+      const ant = new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7) - 2, 1)).toISOString().slice(0, 7).replace('-', '');
+      meses.push(ant);
+      const pads = Object.keys(FUNDOS).map(c => `-e '${c}'`).join(' ');
+      for (const m of meses) {
+        const falta = Object.keys(FUNDOS).filter(c => !(out.fundos[c] && out.fundos[c].d && out.fundos[c].d.slice(0, 7).replace('-', '') >= m));
+        if (m !== meses[0] && !falta.length) break;
+        try {
+          execSync(`curl -sfL --max-time 180 -o /tmp/cvm.zip https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_${m}.zip`);
+          const cab = execSync(`unzip -p /tmp/cvm.zip | head -1`, { maxBuffer: 1e6 }).toString().trim().split(';');
+          const iC = cab.indexOf('CNPJ_FUNDO_CLASSE'), iD = cab.indexOf('DT_COMPTC'), iQ = cab.indexOf('VL_QUOTA'), iP = cab.indexOf('VL_PATRIM_LIQ'), iS = cab.indexOf('ID_SUBCLASSE');
+          if (iC < 0 || iD < 0 || iQ < 0) throw new Error('colunas inesperadas: ' + cab.join(','));
+          let txt = ''; try { txt = execSync(`unzip -p /tmp/cvm.zip | grep -F ${pads}`, { maxBuffer: 5e7 }).toString(); } catch (e) { txt = ''; }
+          for (const l of txt.split('\n')) {
+            const c = l.split(';'); const cn = c[iC]; if (!FUNDOS[cn]) continue;
+            const d = c[iD], q = Number(c[iQ]); if (!d || !Number.isFinite(q) || q <= 0) continue;
+            const a = out.fundos[cn];
+            if (!a || !a.d || d >= a.d) out.fundos[cn] = { nome: FUNDOS[cn], cota: q, d, pl: Number(c[iP]) || null, sub: iS >= 0 ? (c[iS] || null) : null };
+          }
+        } catch (e) { erros.push('CVM ' + m + ': ' + String(e.message).slice(0, 160)); }
+      }
+      Object.keys(FUNDOS).forEach(c => { if (!out.fundos[c]) erros.push('fundo sem cota na CVM: ' + FUNDOS[c] + ' (' + c + ')'); });
+      out.fundosDia = hoje;
+    } catch (e) { erros.push('fundos: ' + e.message); }
+  }
+
+  // 4c. Fechamento mensal do Ibovespa e do IFIX pela aba Hist da planilha (colunas A:B e D:E)
+  try {
+    const L = csv(await pega(PLANILHA.replace('/export?format=csv', '/gviz/tq?tqx=out:csv&sheet=Hist&range=A1:E5000'), {}, true)).slice(1);
+    const mes = d => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(d || '')); return m ? m[3] + '-' + m[2] : null; };
+    const iM = {}, fM = {};
+    for (const l of L) { const a = mes(l[0]), va = numBR(l[1]), b = mes(l[3]), vb = numBR(l[4]); if (a && va > 0) iM[a] = va; if (b && vb > 0) fM[b] = vb; }
+    if (Object.keys(iM).length > 12) out.ibovM = iM; else erros.push('histórico do Ibovespa veio curto ou vazio');
+    if (Object.keys(fM).length > 12) out.ifixM = fM; else erros.push('histórico do IFIX veio curto ou vazio');
+  } catch (e) { erros.push('aba Hist: ' + e.message); }
+
   // 5. Banco Central
   try { const a = await sgs(1, 10); a.forEach(x => { out.usdDia[iso(x.data)] = +x.valor; }); const u = a[a.length - 1]; out.usd = { p: +u.valor, d: iso(u.data) }; } catch (e) { erros.push('dólar: ' + e.message); }
   try { (await sgs(4391, 12)).forEach(x => { out.cdi[iso(x.data).slice(0, 7)] = +x.valor; }); } catch (e) { erros.push('CDI: ' + e.message); }
@@ -113,4 +163,3 @@ async function main() {
   console.log(`B3: ${Object.keys(out.b3).length} | exterior: ${Object.keys(out.ext).length} | erros: ${erros.length} | alertas: ${alertas.length}`);
   [...erros, ...alertas].forEach(e => console.log(' -', e));
 }
-
