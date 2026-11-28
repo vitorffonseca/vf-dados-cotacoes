@@ -105,6 +105,7 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 </style>
 <style>
 *{box-sizing:border-box}html,body{margin:0}
+[hidden]{display:none!important}
 #gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
 #gate .box{max-width:420px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center}
 #gate h1{font-family:var(--f-d);font-size:20px;margin:0}#gate p{margin:0;color:var(--muted)}
@@ -120,8 +121,8 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 
 <header><div class="wrap top">
 <div class="brand">Controle de <span>Investimentos</span><small>Gerenciada por Vitor Fonseca</small></div>
-<nav id="nav"><a href="#visao">Visão geral</a><a href="#posicoes">Posições</a><a href="#historico">Histórico</a><a href="#encerradas">Encerradas</a><a href="#extrato">Extrato</a><a href="#fechamento">Fechamento</a><a href="#prova">Prova</a></nav>
-<div class="chips" id="dsSel"><button data-ds="real">Dados reais</button><button data-ds="pil">Piloto</button><button data-ds="hip">Cenário de prova</button></div>
+<nav id="nav"><a href="#visao">Visão geral</a><a href="#posicoes">Posições</a><a href="#historico">Histórico</a><a href="#encerradas">Encerradas</a><a href="#extrato">Extrato</a><a href="#fechamento">Fechamento</a></nav>
+<div class="chips" id="dsSel"><button data-ds="real">Dados reais</button><button data-ds="pil">Piloto</button></div>
 </div></header>
 <div class="wrap"><div id="notes"></div><main id="app"></main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -450,8 +451,20 @@ function pilD(){let L={};try{L=JSON.parse(localStorage.getItem('ST'))||{}}catch(
 function sum0(a,f){return a.reduce((s,x)=>s+(f(x)||0),0)}
 
 let DS='real';try{DS=localStorage.getItem('dsSel')||'real'}catch(e){}
-if(window.name==='ds-hip')DS='hip';if(window.name==='ds-real')DS='real';if(window.name==='ds-pil')DS='pil';
+if(window.name==='ds-real')DS='real';if(window.name==='ds-pil')DS='pil';
+if(DS==='hip')DS='real';
 const D=DS==='hip'?hipD():DS==='pil'?pilD():D_REAL;
+// ---------- cotações do robô: atualiza preço, valor e resultado das posições com quantidade ----------
+(function(){const C=window.COT;window.COT_AP=null;if(DS!=='real'||!C)return;
+ const usd=(C.usdMercado&&C.usdMercado.p>1?C.usdMercado.p:0)||(C.usd&&C.usd.p)||D.usd,ap={n:0,sem:[],susp:[],usd};let dV=0,dR=0;
+ const ok=(r,q)=>{if(!q||!(q.p>0)){ap.sem.push(r.t);return false}if(r.preco>0&&Math.abs(q.p/r.preco-1)>0.5){ap.susp.push(r.t+' ('+r.preco+' → '+q.p+')');return false}return true};
+ const br=(r,q)=>{if(!(r.qtd>0)||!ok(r,q))return;const v0=r.valor,r0=r.rent,cu=r.qtd*r.pm;r.preco=q.p;r.valor=r.qtd*q.p;r.rent=r.valor-cu+(r.prov||0);if(cu>0)r.rentp=r.rent/cu;if(r.teto>0)r.desc=q.p/r.teto-1;dV+=r.valor-v0;dR+=r.rent-r0;ap.n++};
+ D.acoes.forEach(r=>br(r,(C.b3||{})[r.t]));
+ D.fiis.forEach(r=>{br(r,(C.b3||{})[r.t]);const k=(C.cad||{})[r.t];if(k&&k.vp>0&&r.preco>0)r.pvp=r.preco/k.vp;if(r.rend>0&&r.preco>0)r.dyM=r.rend*12/r.preco});
+ D.exterior.forEach(r=>{if(!(r.qtd>0))return;const q=(C.ext||{})[r.t],v0=r.valor,r0=r.rent,cu=r.qtd*r.pm;if(ok(r,q)){r.preco=q.p;ap.n++;if(r.teto>0)r.desc=q.p/r.teto-1}
+  r.valorUsd=r.qtd*r.preco;r.rentUsd=r.valorUsd-cu+(r.prov||0);r.valor=r.valorUsd*usd;r.rent=r.rentUsd*usd;if(cu>0)r.rentp=r.rentUsd/cu;dV+=r.valor-v0;dR+=r.rent-r0});
+ D.usd=usd;D.totais.total+=dV;D.totais.rentAberta+=dR;D.totais.rentTotal+=dR;window.COT_AP=ap})();
+
 const TODAY=new Date('2026-11-22');
 const $=(s,e=document)=>e.querySelector(s);
 const brl=(v,d=2)=>v==null?'–':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:d,maximumFractionDigits:d});
@@ -520,6 +533,7 @@ const lab=h=>h.hoje?'hoje':mes(h.m);
 const FKEY={acoes:'apAc',ext:'apExt',fiis:'apFii',rf:'apRf',caixa:'apCx',alt:'apAlt'};
 Object.entries(D.novF).forEach(([k,v])=>NOW[FKEY[k]]=v);
 const ALLH=[...H,NOW];
+ALLH.forEach((h,i)=>{h.apCorr=i?(h.corr||0)-(ALLH[i-1].corr||0):0});
 ALLH.forEach((h,i)=>{if(!i)return;const p=ALLH[i-1];h.G={};
  SER.forEach(s=>{if(!s[3])return;const k=s[0],F=h[FKEY[k]]||0,g=(h[k]||0)-(p[k]||0)-F,den=(p[k]||0)+F/2;h.G[k]=g;h[s[3]]=h.RX?h.RX[s[3]]:den>1?g/den:null});
  if(h.hoje){h.G.tot=sum(Object.values(h.G),x=>x);h.aporte=h.pat-p.pat-h.G.tot}else h.G.tot=h.pat-p.pat-(h.aporte||0);
@@ -543,7 +557,7 @@ function ranking(ix){ix=ix.filter(i=>i>0);if(!ix.length)return'';const a=ix[0]-1
  return `<details class="notes" id="rkBox" style="margin:0" ${store.get('rkOpen',false)?'open':''}><summary>Maiores e menores rentabilidades por ativo no período <span class="sub">${R.length} ativos</span></summary>
  <div class="duo" style="margin-top:10px"><div><h3>Maiores</h3>${R.slice(0,n).map(li).join('')}</div><div><h3>Menores</h3>${R.slice(-n).reverse().map(li).join('')}</div></div>
  <div class="sub" style="margin-top:8px">Ganho do ativo no período (variação de valor, vendas e proventos) dividido pelo valor no início mais as compras do período. Inclui ativos vendidos durante o período. A quantidade de cada mês vem das movimentações, então compra ou venda no último dia do mês já conta. Renda fixa não conta cupons e entra sem ganho no mês em que vence.</div></details>`}
-const AS=[['apAc','Ações','--c-acoes'],['apExt','Exterior','--c-ext'],['apFii','FIIs','--c-fiis'],['apRf','Renda fixa','--c-rf'],['apCx','Caixa','--c-caixa'],['apAlt','Alternativos','--c-alt']];
+const AS=[['apAc','Ações','--c-acoes'],['apExt','Exterior','--c-ext'],['apFii','FIIs','--c-fiis'],['apRf','Renda fixa','--c-rf'],['apCx','Caixa','--c-caixa'],['apAlt','Alternativos','--c-alt'],['apCorr','Saldo corretoras','--c-corr']];
 let apHide=store.get('apHide',[]),pvC=store.get('pvC','fiis'),rkL=store.get('rkL',['rTot']),hrL=store.get('hrL',['rTot']),hrB=store.get('hrB',[]);
 function tir(){if(D.tir!=null)return D.tir;const cf=H.map((h,i)=>i?-(h.aporte||0):-h.pat);cf[cf.length-1]+=H[H.length-1].pat;const npv=r=>cf.reduce((s,c,i)=>s+c/Math.pow(1+r,i),0);let lo=-.05,hi=.1;for(let k=0;k<80;k++){const mid=(lo+hi)/2;npv(mid)>0?lo=mid:hi=mid}return Math.pow(1+lo,12)-1}
 const WINS=[['3','3M'],['6','6M'],['12','12M'],['24','24M'],['ytd','No ano'],['all','Tudo']];
@@ -558,15 +572,15 @@ const FK={acoes:'apAc',ext:'apExt',fiis:'apFii',rf:'apRf',caixa:'apCx',alt:'apAl
 function anual(){
  const ys=[...new Set(H.slice(1).map(h=>h.m.slice(0,4)))].reverse(),cl=CL;
  const Y=ys.map(y=>{const idx=H.map((h,i)=>i).filter(i=>i>0&&H[i].m.startsWith(y)),a=H[idx[0]-1],b=H[idx[idx.length-1]];
-  const o={y,n:idx.length,a,b,ap:sum(idx,i=>H[i].aporte),pct:last(acc(H,idx,'pat','aporte')),g:sum(idx,i=>H[i].pat-H[i-1].pat-H[i].aporte),c:{}};
+  const o={y,n:idx.length,a,b,corr:{ap:sum(idx,i=>H[i].apCorr),fim:b.corr||0},ap:sum(idx,i=>H[i].aporte),pct:last(acc(H,idx,'pat','aporte')),g:sum(idx,i=>H[i].pat-H[i-1].pat-H[i].aporte),c:{}};
   cl.forEach(s=>{const k=s[0],f=FK[k];let p=1,any=false;idx.forEach(i=>{if(H[i][s[3]]!=null){p*=1+H[i][s[3]];any=true}});
    o.c[k]={pct:last(acc(H,idx,k,f)),g:sum(idx,i=>(H[i][k]||0)-(H[i-1][k]||0)-(H[i][f]||0)),ap:sum(idx,i=>H[i][f]),fim:b[k]||0}});
   return o});
  const cell=(v,m)=>m==='pct'?`<span class="${sg(v)}">${pct(v)}</span>`:m==='g'?`<span class="${sg(v)}">${brl(v,0)}</span>`:brl(v,0);
  const row=(l,f,m)=>`<tr><td>${l}</td>${Y.map(o=>`<td>${cell(f(o),m)}</td>`).join('')}</tr>`;
- return `<div class="panel"><div class="ph"><div><h2>Resumo por ano</h2><div class="sub">Rentabilidade % é o ganho do ano dividido pelo capital médio investido no ano. Em Aportes, o valor da classe é o fluxo líquido que entrou nela; o total é dinheiro novo na carteira.</div></div>${seg('yMode',[['pct','Rentabilidade %'],['g','Rentabilidade R$'],['ap','Aportes'],['fim','Patrimônio final']],yMode)}</div>
+ return `<div class="panel"><div class="ph"><div><h2>Resumo por ano</h2><div class="sub">Rentabilidade % é o ganho do ano dividido pelo capital médio investido no ano. Em Aportes, o valor da classe é o fluxo líquido que entrou nela, o saldo nas corretoras é o dinheiro que ficou parado ou saiu da conta, e o total é dinheiro novo na carteira.</div></div>${seg('yMode',[['pct','Rentabilidade %'],['g','Rentabilidade R$'],['ap','Aportes'],['fim','Patrimônio final']],yMode)}</div>
  <div class="tw"><table><thead><tr><th>Classe</th>${Y.map(o=>`<th>${o.y}${o.n<12?' ('+o.n+' meses)':''}</th>`).join('')}</tr></thead><tbody>
- ${cl.map(s=>row(`<i class="dot" style="background:var(${s[2]})"></i> ${s[1]}`,o=>o.c[s[0]][yMode],yMode)).join('')}
+ ${cl.map(s=>row(`<i class="dot" style="background:var(${s[2]})"></i> ${s[1]}`,o=>o.c[s[0]][yMode],yMode)).join('')}${yMode==='ap'||yMode==='fim'?row('<i class="dot" style="background:var(--c-corr)"></i> Saldo corretoras',o=>o.corr[yMode],yMode):''}
  </tbody><tfoot>${row('Rentabilidade da carteira',o=>o.pct,'pct')}${row('Rentabilidade em R$',o=>o.g,'g')}${row('Aportes',o=>o.ap,'ap')}${row('Patrimônio inicial',o=>o.a.pat,'fim')}${row('Patrimônio final',o=>o.b.pat,'fim')}</tfoot></table></div></div>`}
 
 // ---------- views ----------
@@ -611,11 +625,11 @@ function visao(){
  ${S.length?`
  <div class="panel"><div class="ph"><div><h2>Evolução do patrimônio</h2><div class="sub">Fechamento mensal por classe · aportes no período <b>${brl(ap,0)}</b></div></div>${seg('patMode',[['brl','R$'],['pct','% da carteira']],patMode)}</div><div class="chart"><canvas id="cPat"></canvas></div></div>
  <div class="grid2">
-  <div class="panel"><div class="ph"><div><h2>Rentabilidade mensal</h2><div class="sub">Acumulado no período: ${rkL.map(key=>{const v=last(cumSer(S,key).filter(x=>x!=null));return serNm(key)+' <b class="'+sg(v)+'">'+pct(v==null?null:v/100)+'</b>'}).join(' · ')}</div></div></div>${lineChips('rkL',rkL,'',false)}<div class="sub">Marque a carteira e as classes que quer comparar. Linhas: acumulado no período de cada uma. Barra: uma por mês, com a rentabilidade do conjunto marcado (${barTot?'a carteira inteira':barCls.map(serNm).join(' + ')}).</div><div class="chart"><canvas id="cRent"></canvas></div>${rkL.includes('rCx')?'<div class="sub">Mês negativo no caixa com resgate não é perda de rendimento. O saldo informado é bruto e o resgate entra pelo valor líquido, então o imposto de renda retido aparece como queda. É imposto que estava diferido, cobrado na saída.</div>':''}</div>
+  <div class="panel"><div class="ph"><div><h2>Rentabilidade mensal</h2><div class="sub">Acumulado no período: ${rkL.map(key=>{const v=last(cumSer(S,key).filter(x=>x!=null));return serNm(key)+' <b class="'+sg(v)+'">'+pct(v==null?null:v/100)+'</b>'}).join(' · ')}</div></div></div>${lineChips('rkL',rkL,'',false)}<div class="chart"><canvas id="cRent"></canvas></div>${rkL.includes('rCx')?'<div class="sub">Mês negativo no caixa com resgate não é perda de rendimento. O saldo informado é bruto e o resgate entra pelo valor líquido, então o imposto de renda retido aparece como queda. É imposto que estava diferido, cobrado na saída.</div>':''}</div>
   <div class="panel"><div class="ph"><h2>Alocação ${quando}</h2>${seg('alMode',[['cls','Classes'],['sub','Com subclasses']],alMode)}</div><div class="duo">
    <div><div class="donut"><canvas id="cAl"></canvas></div><div class="lg" id="alLg">${al.map(c=>`<button class="lgb" data-c="${c.id}" aria-pressed="${c.id===sc.id}" title="${brl(c.valor)}"><i class="dot" style="background:var(${c.c})"></i><span>${c.nm}</span><b class="num">${pct(c.valor/alT)}</b></button>`).join('')}</div></div>
    <div><h3>${sc.nm}: subclasses</h3><div class="subs">${subs.map(x=>`<div class="sb" title="${brl(x[1],0)}"><span>${x[0]}</span><b class="num">${pct(x[1]/sT)} <small>${pct(x[1]/alT)}</small></b><i style="width:${x[1]/subs[0][1]*100}%;background:var(${sc.c})"></i></div>`).join('')||'<span class="sub">Sem detalhe nesse mês.</span>'}</div></div>
-  </div><div class="sub">Risco ${quando}: ${bands.map((b,i)=>`<i class="dot r${i+1}"></i> ${RN[i+1]} <b>${pct(b)}</b>`).join(' · ')}. Clique numa classe para ver as subclasses e deixar só ela no gráfico de rentabilidade.</div></div>
+  </div><div class="sub">Risco ${quando}: ${bands.map((b,i)=>`<i class="dot r${i+1}"></i> ${RN[i+1]} <b>${pct(b)}</b>`).join(' · ')}.</div></div>
  </div>
  ${ranking(ix)}
  ${anual()}
@@ -938,6 +952,7 @@ AUTH.onAuthStateChanged(async u=>{if(!u)return login();if(started)return;
   if(!base||!pb||!demo||!mov)return carga(u);
   let C=null;try{C=await fetch(COT_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}
   started=true;window.COT=C;G.style.display='none';G.innerHTML='';robo(C,u);APP({base,pb,demo,mov});
+  const AP=window.COT_AP,sp=document.querySelector('#robo span');if(AP&&sp){sp.textContent+=' · preços aplicados a '+AP.n+' posições · dólar R$ '+AP.usd.toFixed(4).replace('.',',')+(AP.sem.length?' · sem cotação: '+AP.sem.join(', '):'')+(AP.susp.length?' · preço suspeito, não aplicado: '+AP.susp.join(', '):'');if(AP.susp.length)sp.className='al'}else if(C&&sp)sp.textContent+=' · neste modo os preços são os do fechamento';
  }catch(e){const neg=e&&(e.code==='permission-denied'||/permission/i.test(e.message||''));
   gate('<p>'+(neg?'A conta '+h(u.email)+' não tem acesso a esta carteira.':'Não consegui carregar os dados: '+h(e&&e.message||e))+'</p><button id="gOut" type="button">Sair</button>');document.getElementById('gOut').onclick=sair}});
 </script>
