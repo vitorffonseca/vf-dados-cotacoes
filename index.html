@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Controle de Investimentos</title>
+<title>VF Investimentos</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
 <style>
@@ -114,13 +114,15 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 #robo{font-size:12px;color:var(--muted);margin:8px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #robo button{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:3px 8px;cursor:pointer}
 #robo .al{color:var(--neg)}
+#robo label{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;cursor:pointer;color:var(--fg)}#robo input{display:none}
+.cotd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;border:1px solid var(--muted);vertical-align:middle}.cotd.on{background:var(--pos);border-color:var(--pos)}
 </style>
 </head>
 <body>
 <div id="gate"></div>
 
 <header><div class="wrap top">
-<div class="brand">Controle de <span>Investimentos</span><small>Gerenciada por Vitor Fonseca</small></div>
+<div class="brand">VF <span>Investimentos</span><small>Gerenciada por Vitor Fonseca</small></div>
 <nav id="nav"><a href="#visao">Visão geral</a><a href="#posicoes">Posições</a><a href="#historico">Histórico</a><a href="#encerradas">Encerradas</a><a href="#extrato">Extrato</a><a href="#fechamento">Fechamento</a></nav>
 <div class="chips" id="dsSel"><button data-ds="real">Dados reais</button><button data-ds="pil">Piloto</button></div>
 </div></header>
@@ -458,11 +460,14 @@ const D=DS==='hip'?hipD():DS==='pil'?pilD():D_REAL;
 (function(){const C=window.COT;window.COT_AP=null;if(DS!=='real'||!C)return;
  const usd=(C.usdMercado&&C.usdMercado.p>1?C.usdMercado.p:0)||(C.usd&&C.usd.p)||D.usd,ap={n:0,sem:[],susp:[],usd};let dV=0,dR=0;
  const ok=(r,q)=>{if(!q||!(q.p>0)){ap.sem.push(r.t);return false}if(r.preco>0&&Math.abs(q.p/r.preco-1)>0.5){ap.susp.push(r.t+' ('+r.preco+' → '+q.p+')');return false}return true};
- const br=(r,q)=>{if(!(r.qtd>0)||!ok(r,q))return;const v0=r.valor,r0=r.rent,cu=r.qtd*r.pm;r.preco=q.p;r.valor=r.qtd*q.p;r.rent=r.valor-cu+(r.prov||0);if(cu>0)r.rentp=r.rent/cu;if(r.teto>0)r.desc=q.p/r.teto-1;dV+=r.valor-v0;dR+=r.rent-r0;ap.n++};
+ const br=(r,q)=>{if(!(r.qtd>0)||!ok(r,q))return;const v0=r.valor,r0=r.rent,cu=r.qtd*r.pm;r.preco=q.p;r.valor=r.qtd*q.p;r.rent=r.valor-cu+(r.prov||0);if(cu>0)r.rentp=r.rent/cu;if(r.teto>0)r.desc=q.p/r.teto-1;dV+=r.valor-v0;dR+=r.rent-r0;ap.n++;r.cot=C.dia||true};
  D.acoes.forEach(r=>br(r,(C.b3||{})[r.t]));
  D.fiis.forEach(r=>{br(r,(C.b3||{})[r.t]);const k=(C.cad||{})[r.t];if(k&&k.vp>0&&r.preco>0)r.pvp=r.preco/k.vp;if(r.rend>0&&r.preco>0)r.dyM=r.rend*12/r.preco});
- D.exterior.forEach(r=>{if(!(r.qtd>0))return;const q=(C.ext||{})[r.t],v0=r.valor,r0=r.rent,cu=r.qtd*r.pm;if(ok(r,q)){r.preco=q.p;ap.n++;if(r.teto>0)r.desc=q.p/r.teto-1}
+ D.exterior.forEach(r=>{if(!(r.qtd>0))return;const q=(C.ext||{})[r.t],v0=r.valor,r0=r.rent,cu=r.qtd*r.pm;if(ok(r,q)){r.preco=q.p;ap.n++;r.cot=C.dia||true;if(r.teto>0)r.desc=q.p/r.teto-1}
   r.valorUsd=r.qtd*r.preco;r.rentUsd=r.valorUsd-cu+(r.prov||0);r.valor=r.valorUsd*usd;r.rent=r.rentUsd*usd;if(cu>0)r.rentp=r.rentUsd/cu;dV+=r.valor-v0;dR+=r.rent-r0});
+ const FCN=[[/Real Investor 70/i,'33.588.607/0001-93'],[/Organon/i,'17.400.251/0001-66'],[/Real Investor 100/i,'41.035.989/0001-56'],[/WHG/i,'47.086.209/0001-83']];ap.nf=0;
+ [...D.fundosAcoes,...D.fundosExt].forEach(r=>{const m=FCN.find(x=>x[0].test(r.t)),f=m&&(C.fundos||{})[m[1]];if(!(r.cotas>0)||!f||!(f.cota>0))return;const v=r.cotas*f.cota;if(r.valor>0&&Math.abs(v/r.valor-1)>0.5){ap.susp.push(r.t+' (cota '+f.cota+')');return}
+  const v0=r.valor,r0=r.rent;r.valor=v;r.rent=v-r.aplic;if(r.aplic>0)r.rentp=r.rent/r.aplic;r.cot=f.d||true;dV+=r.valor-v0;dR+=r.rent-r0;ap.nf++});
  D.usd=usd;D.totais.total+=dV;D.totais.rentAberta+=dR;D.totais.rentTotal+=dR;window.COT_AP=ap})();
 
 const TODAY=new Date('2026-11-22');
@@ -498,6 +503,8 @@ function tetoEd(tk){const r=[...D.acoes,...D.exterior].find(x=>x.t===tk),o=JSON.
  $('#tn').value=o.nota||'';$('#tcx').onclick=()=>{m.hidden=true};
  $('#tsv').onclick=()=>{const v=parseFloat($('#tv').value);if(!isFinite(v)||v<=0)return;const nota=$('#tn').value.trim();o.hist=o.hist||[];o.hist.push({d:new Date().toISOString().slice(0,10),v,nota});o.v=v;o.nota=nota;ST.tetos=Object.assign({},ST.tetos,{[tk]:o});save();m.hidden=true;const y=scrollY;posicoes();scrollTo(0,y)}}
 
+const cotD=d=>typeof d==='string'&&d.length>=10?d.slice(8,10)+'/'+d.slice(5,7):'';
+const cotMk=(c,r,g)=>!window.COT_AP||c[0]!==(g.cols.some(x=>x[0]==='preco')?'preco':'valor')?'':r.cot?`<i class="cotd on" title="Atualizado pelo robô${cotD(r.cot)?' com dado de '+cotD(r.cot):''}"></i>`:'<i class="cotd" title="Valor do último fechamento"></i>';
 // ---------- modelo ----------
 const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
 D.rf.forEach(r=>{const l=liq(r.venc);r.liq=l.n;r.dias=r.venc==='-'?null:l.d});
@@ -560,8 +567,9 @@ function ranking(ix){ix=ix.filter(i=>i>0);if(!ix.length)return'';const a=ix[0]-1
 const AS=[['apAc','Ações','--c-acoes'],['apExt','Exterior','--c-ext'],['apFii','FIIs','--c-fiis'],['apRf','Renda fixa','--c-rf'],['apCx','Caixa','--c-caixa'],['apAlt','Alternativos','--c-alt'],['apCorr','Saldo corretoras','--c-corr']];
 let apHide=store.get('apHide',[]),pvC=store.get('pvC','fiis'),rkL=store.get('rkL',['rTot']),hrL=store.get('hrL',['rTot']),hrB=store.get('hrB',[]);
 function tir(){if(D.tir!=null)return D.tir;const cf=H.map((h,i)=>i?-(h.aporte||0):-h.pat);cf[cf.length-1]+=H[H.length-1].pat;const npv=r=>cf.reduce((s,c,i)=>s+c/Math.pow(1+r,i),0);let lo=-.05,hi=.1;for(let k=0;k<80;k++){const mid=(lo+hi)/2;npv(mid)>0?lo=mid:hi=mid}return Math.pow(1+lo,12)-1}
-const WINS=[['3','3M'],['6','6M'],['12','12M'],['24','24M'],['ytd','No ano'],['all','Tudo']];
-let win=store.get('win2','12'),cDe=store.get('cDe',H[0].m),cAte=store.get('cAte',H[H.length-1].m),patMode=store.get('patMode','brl'),rk=store.get('rk','rTot'),mode=store.get('mode','of'),selC=store.get('selC','rf'),alMode=store.get('alMode','cls'),apG=store.get('apG','m');
+const WINS=[['6','6M'],['12','12M'],['24','24M'],['36','36M'],['ytd','Ano'],['all','Tudo']];
+const subNm=(k,cid)=>({'Pós-fixado (CDI)':'CDI','Inflação (IPCA+)':'IPCA','Prefixado':'PRE'})[k]||(cid==='fiis'?String(k).replace(/^[A-Z]{1,2}\d?\s+(?=\S)/,'').replace(/^(FI-Infra|Fi-Agro) Papel$/i,'$1'):k);
+let win=(w=>w==='3'?'12':w)(store.get('win2','12')),cDe=store.get('cDe',H[0].m),cAte=store.get('cAte',H[H.length-1].m),patMode=store.get('patMode','brl'),rk=store.get('rk','rTot'),mode=store.get('mode','of'),selC=store.get('selC','rf'),alMode=store.get('alMode','cls'),apG=store.get('apG','m');
 const HH=()=>mode==='hoje'&&!D.semHoje?[...H,NOW]:H;
 const slice=()=>{const A=HH();return win==='custom'?A.filter(h=>h.m>=cDe&&(h.m<=cAte||(h.hoje&&cAte===H[H.length-1].m))):win==='all'?A:win==='ytd'?A.filter(h=>h.m.startsWith(H[H.length-1].m.slice(0,4))):A.slice(-parseInt(win))};
 const keepY=()=>{const y=scrollY;render();scrollTo(0,y)};
@@ -628,7 +636,7 @@ function visao(){
   <div class="panel"><div class="ph"><div><h2>Rentabilidade mensal</h2><div class="sub">Acumulado no período: ${rkL.map(key=>{const v=last(cumSer(S,key).filter(x=>x!=null));return serNm(key)+' <b class="'+sg(v)+'">'+pct(v==null?null:v/100)+'</b>'}).join(' · ')}</div></div></div>${lineChips('rkL',rkL,'',false)}<div class="chart"><canvas id="cRent"></canvas></div>${rkL.includes('rCx')?'<div class="sub">Mês negativo no caixa com resgate não é perda de rendimento. O saldo informado é bruto e o resgate entra pelo valor líquido, então o imposto de renda retido aparece como queda. É imposto que estava diferido, cobrado na saída.</div>':''}</div>
   <div class="panel"><div class="ph"><h2>Alocação ${quando}</h2>${seg('alMode',[['cls','Classes'],['sub','Com subclasses']],alMode)}</div><div class="duo">
    <div><div class="donut"><canvas id="cAl"></canvas></div><div class="lg" id="alLg">${al.map(c=>`<button class="lgb" data-c="${c.id}" aria-pressed="${c.id===sc.id}" title="${brl(c.valor)}"><i class="dot" style="background:var(${c.c})"></i><span>${c.nm}</span><b class="num">${pct(c.valor/alT)}</b></button>`).join('')}</div></div>
-   <div><h3>${sc.nm}: subclasses</h3><div class="subs">${subs.map(x=>`<div class="sb" title="${brl(x[1],0)}"><span>${x[0]}</span><b class="num">${pct(x[1]/sT)} <small>${pct(x[1]/alT)}</small></b><i style="width:${x[1]/subs[0][1]*100}%;background:var(${sc.c})"></i></div>`).join('')||'<span class="sub">Sem detalhe nesse mês.</span>'}</div></div>
+   <div><h3>${sc.nm}: subclasses</h3><div class="subs">${subs.map(x=>`<div class="sb" title="${brl(x[1],0)}"><span>${subNm(x[0],sc.id)}</span><b class="num">${pct(x[1]/sT)} <small>${pct(x[1]/alT)}</small></b><i style="width:${x[1]/subs[0][1]*100}%;background:var(${sc.c})"></i></div>`).join('')||'<span class="sub">Sem detalhe nesse mês.</span>'}</div></div>
   </div><div class="sub">Risco ${quando}: ${bands.map((b,i)=>`<i class="dot r${i+1}"></i> ${RN[i+1]} <b>${pct(b)}</b>`).join(' · ')}.</div></div>
  </div>
  ${ranking(ix)}
@@ -653,7 +661,7 @@ function visao(){
  mk('cRent',{data:{labels:L,datasets:[...lineDs(S,rkL,'y1'),{type:'bar',label:(barTot?'Carteira':barCls.map(serNm).join(' + '))+' no mês',yAxisID:'y',data:barV,backgroundColor:barV.map(v=>css((v||0)>=0?'--pos':'--neg')),borderRadius:3}]},options:oR});
  const AL=['ff','c4','96','70','54','40','30'],ds=[{names:al.map(c=>c.nm),ids:al.map(c=>c.id),data:al.map(c=>c.valor),backgroundColor:al.map(c=>css(c.c)),borderColor:css('--surface'),borderWidth:2}];
  if(alMode==='sub'){const o={names:[],ids:[],data:[],backgroundColor:[],borderColor:css('--surface'),borderWidth:1};
-  al.forEach(c=>{const e=Object.entries((end.sub||{})[c.id]||{}).sort((a,b)=>b[1]-a[1]),s=sum(e,x=>x[1])||1;(e.length?e:[[c.nm,c.valor]]).forEach((x,j)=>{o.names.push(x[0]);o.ids.push(c.id);o.data.push(e.length?x[1]/s*c.valor:c.valor);o.backgroundColor.push(css(c.c)+AL[Math.min(j,6)])})});ds.unshift(o)}
+  al.forEach(c=>{const e=Object.entries((end.sub||{})[c.id]||{}).sort((a,b)=>b[1]-a[1]),s=sum(e,x=>x[1])||1;(e.length?e:[[c.nm,c.valor]]).forEach((x,j)=>{o.names.push(subNm(x[0],c.id));o.ids.push(c.id);o.data.push(e.length?x[1]/s*c.valor:c.valor);o.backgroundColor.push(css(c.c)+AL[Math.min(j,6)])})});ds.unshift(o)}
  mk('cAl',{type:'doughnut',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,cutout:alMode==='sub'?'45%':'62%',onClick:(e,els)=>{if(els.length)pick(ds[els[0].datasetIndex].ids[els[0].index])},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.names[c.dataIndex]+': '+brl(c.parsed,0)+' ('+pct(c.parsed/alT)+')'}}}}});
  const apT=G.map(g=>sum(H.filter(h=>gk(h)===g),h=>h.aporte)),kk=v=>Math.abs(v)>=1000?num(v/1000,1)+' mil':num(v,0);
  const apPl={id:'apT',afterDatasetsDraw(ch){const c=ch.ctx,x=ch.scales.x,y=ch.scales.y;c.save();c.font='600 10.5px Inter, sans-serif';c.fillStyle=css('--fg');c.textAlign='center';
@@ -697,14 +705,14 @@ function table(g){
  <div class="pop"><button class="btn" data-menu>Colunas</button><div class="menu" hidden>${g.cols.slice(1).map(c=>`<label><input type="checkbox" id="ck_${g.id}_${c[0]}" data-col="${c[0]}" ${hid.includes(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div></div>
  ${bar(g)}
  <div class="tw"><table ${W?`style="table-layout:fixed;width:${sum(cols,wOf)}px"`:''}>${W?`<colgroup>${cols.map(c=>`<col style="width:${wOf(c)}px">`).join('')}</colgroup>`:''}<thead><tr>${cols.map(c=>`<th tabindex="0" data-k="${c[0]}" class="${c[2]==='txt'?'l':''}">${c[1]}${s&&s.k===c[0]?(s.d>0?' ↑':' ↓'):''}<span class="rs"></span></th>`).join('')}</tr></thead>
- <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}>${F[c[2]](r[c[0]],r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}</td>`).join('')}</tr>`).join('')}</tbody>
+ <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}>${F[c[2]](r[c[0]],r,g)}${cotMk(c,r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}</td>`).join('')}</tr>`).join('')}</tbody>
  <tfoot><tr>${cols.map((c,i)=>`<td>${i===0?(flt?'Subtotal '+esc(flt):'Total'):tot[c[0]]!=null?F[c[2]](tot[c[0]],null,g):''}</td>`).join('')}</tr></tfoot></table></div>${ENCG[g.id]!=null?`<div class="sub">Rentabilidade total deste grupo, com as encerradas: aberta <b class="${sg(g.rent)}">${brl(g.rent,0)}</b> + encerrada <b class="${sg(ENCG[g.id])}">${brl(ENCG[g.id],0)}</b> = <b class="${sg(g.rent+ENCG[g.id])}">${brl(g.rent+ENCG[g.id],0)}</b>${ex&&D.totais.fxCaixa?`. Efeito do câmbio sobre os dólares remetidos: <b class="${sg(D.totais.fxCaixa)}">${brl(D.totais.fxCaixa,0)}</b>`:''}</div>`:''}</div>`}
 function dyC(c){const P=D.prov12,v=c.id==='acoes'?[P.acoes,c.g[0].valor,'R$ ','carteira direta']:c.id==='fiis'?[P.fiis,c.valor,'R$ ','classe']:c.id==='ext'?[P.extUsd,c.g[0].valor/D.usd,'US$ ','stocks e ETFs']:null;
  return v&&v[0]!=null?`<span class="m num x" title="Proventos recebidos nos últimos 12 meses (${v[3]}) sobre o valor atual"><small>DY 12m</small>${pct(v[0]/v[1],1)} · ${v[2]}${num(v[0],0)}</span>`:''}
 function posicoes(menuOf){
  [...D.acoes,...D.exterior].forEach(r=>{if(r.teto0===undefined)r.teto0=r.teto;const o=ST.tetos[r.t];r.teto=o&&o.v!=null?o.v:r.teto0;r.desc=r.teto?(r.preco-r.teto)/r.teto:null});
  const open=store.get('open',['rf','acoes','fiis','ext','caixa']);
- $('#app').innerHTML=`<div class="ph"><div><h2 style="font-size:18px">Posições abertas</h2><div class="sub">Clique no título da coluna para ordenar e arraste a borda direita do título para mudar a largura. Em Colunas tu escolhe o que aparece. Passe o mouse na nota de risco para ver os quatro critérios. Clique no nome do ativo para marcar em amarelo ou vermelho, e no preço-teto para editar com anotação.</div></div></div>`+
+ $('#app').innerHTML=`<div class="ph"><div><h2 style="font-size:18px">Posições abertas</h2><div class="sub">Clique no título da coluna para ordenar e arraste a borda direita do título para mudar a largura. Em Colunas tu escolhe o que aparece. Passe o mouse na nota de risco para ver os quatro critérios. Clique no nome do ativo para marcar em amarelo ou vermelho, e no preço-teto para editar com anotação.${window.COT_AP?' <i class="cotd on"></i> ao lado do preço ou do valor: atualizado pelo robô. <i class="cotd"></i>: valor do último fechamento.':''}</div></div></div>`+
  CLS.filter(c=>c.valor).map(c=>`<details class="cls" data-c="${c.id}" ${open.includes(c.id)?'open':''}><summary><i class="dot" style="background:var(${c.c})"></i><span class="nm">${c.nm}</span>
  <span class="m num"><small>Valor</small>${brl(c.valor)}</span><span class="m num x"><small>% global</small>${pct(c.valor/TOTAL)}</span><span class="m num x"><small>Aberta</small><span class="${sg(c.rent)}">${brl(c.rent,0)}</span></span><span class="m num x"><small>Encerrada</small><span class="${sg(ENC[c.id])}">${brl(ENC[c.id],0)}</span></span><span class="m num"><small>Rent. total</small><b class="${sg(c.rent+ENC[c.id])}">${brl(c.rent+ENC[c.id],0)}</b></span>${dyC(c)}<span class="m x"><small>Risco</small>${riskPill(c.risco)}</span></summary>${c.g.map(table).join('')}</details>`).join('');
  const app=$('#app');
@@ -922,7 +930,7 @@ const CFG={apiKey:"AIzaSyBxYJeJLzBOZfHoOLOLR6IbWTaQjgcVsAs",authDomain:"vf-contr
 const COT_URL='https://raw.githubusercontent.com/vitorffonseca/vf-dados-cotacoes/main/dados/cotacoes.json';
 firebase.initializeApp(CFG);const AUTH=firebase.auth(),FS=firebase.firestore();
 const G=document.getElementById('gate'),h=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function gate(html){G.style.display='flex';G.innerHTML='<div class="box"><h1>Controle de Investimentos</h1>'+html+'</div>'}
+function gate(html){G.style.display='flex';G.innerHTML='<div class="box"><h1>VF Investimentos</h1>'+html+'</div>'}
 const sair=()=>AUTH.signOut().then(()=>location.reload());
 const jdoc=p=>FS.doc(p).get().then(s=>s.exists?JSON.parse(s.data().j):null);
 const jset=(p,v)=>FS.doc(p).set({j:JSON.stringify(v),t:firebase.firestore.FieldValue.serverTimestamp()});
@@ -944,7 +952,12 @@ function robo(C,u){const d=document.createElement('div');d.id='robo';const n=doc
  const s2=document.createElement('span');s2.textContent=u.email;const b=document.createElement('button');b.type='button';b.textContent='Sair';b.onclick=sair;
  const bk=document.createElement('button');bk.type='button';bk.textContent='Baixar backup';bk.onclick=async()=>{bk.textContent='Gerando…';try{const o={base:await jdoc('dados/base'),pb:await jdoc('dados/pb'),demo:await jdoc('dados/demo'),mov:await jdoc('dados/mov'),estado:await jdoc('estado/carteira')};
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='backup-carteira-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(x){alert('Não consegui gerar o backup: '+(x&&x.message||x))}bk.textContent='Baixar backup'};
- d.append(sp,s2,bk,b)}
+ const im=document.createElement('label');im.textContent='Importar arquivo';const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';im.appendChild(fi);
+ fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=JSON.parse(await f.text());
+   if(c.patch&&c.patch.cotas){const bs=await jdoc('dados/base');let n=0;[...bs.fundosAcoes,...bs.fundosExt].forEach(r=>{const v=c.patch.cotas[r.t];if(typeof v==='number'&&v>0){r.cotas=v;n++}});await jset('dados/base',bs);alert(n+' fundo(s) com quantidade de cotas gravada.');location.reload()}
+   else if(c.base&&c.pb&&c.demo&&c.mov){if(!confirm('Isso substitui TODOS os dados do banco pelos do arquivo. Continuar?'))return;await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);try{localStorage.removeItem('ST')}catch(x){}alert('Dados restaurados.');location.reload()}
+   else alert('Não reconheci esse arquivo.')}catch(x){alert('Não deu certo: '+(x&&x.message||x))}fi.value=''};
+ d.append(sp,s2,bk,im,b)}
 let started=false;
 AUTH.onAuthStateChanged(async u=>{if(!u)return login();if(started)return;
  gate('<p>Carregando os dados…</p>');
@@ -952,7 +965,7 @@ AUTH.onAuthStateChanged(async u=>{if(!u)return login();if(started)return;
   if(!base||!pb||!demo||!mov)return carga(u);
   let C=null;try{C=await fetch(COT_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}
   started=true;window.COT=C;G.style.display='none';G.innerHTML='';robo(C,u);APP({base,pb,demo,mov});
-  const AP=window.COT_AP,sp=document.querySelector('#robo span');if(AP&&sp){sp.textContent+=' · preços aplicados a '+AP.n+' posições · dólar R$ '+AP.usd.toFixed(4).replace('.',',')+(AP.sem.length?' · sem cotação: '+AP.sem.join(', '):'')+(AP.susp.length?' · preço suspeito, não aplicado: '+AP.susp.join(', '):'');if(AP.susp.length)sp.className='al'}else if(C&&sp)sp.textContent+=' · neste modo os preços são os do fechamento';
+  const AP=window.COT_AP,sp=document.querySelector('#robo span');if(AP&&sp){sp.textContent+=' · preços aplicados a '+AP.n+' posições'+(AP.nf?' e '+AP.nf+' fundo(s)':'')+' · dólar R$ '+AP.usd.toFixed(4).replace('.',',')+(AP.sem.length?' · sem cotação: '+AP.sem.join(', '):'')+(AP.susp.length?' · preço suspeito, não aplicado: '+AP.susp.join(', '):'');if(AP.susp.length)sp.className='al'}else if(C&&sp)sp.textContent+=' · neste modo os preços são os do fechamento';
  }catch(e){const neg=e&&(e.code==='permission-denied'||/permission/i.test(e.message||''));
   gate('<p>'+(neg?'A conta '+h(u.email)+' não tem acesso a esta carteira.':'Não consegui carregar os dados: '+h(e&&e.message||e))+'</p><button id="gOut" type="button">Sair</button>');document.getElementById('gOut').onclick=sair}});
 </script>
