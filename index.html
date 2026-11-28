@@ -115,6 +115,7 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 #robo button{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:3px 8px;cursor:pointer}
 #robo .al{color:var(--neg)}
 #robo label{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;cursor:pointer;color:var(--fg)}#robo input{display:none}
+.cxh{background:color-mix(in srgb,var(--c-caixa) 38%,var(--surface))}.f-y.cxh,.f-r.cxh{background:inherit}.tx{font-weight:700;border-bottom:1px dotted var(--muted);cursor:help}
 .cotd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;border:1px solid var(--muted);vertical-align:middle}.cotd.on{background:var(--pos);border-color:var(--pos)}
 </style>
 </head>
@@ -495,7 +496,7 @@ function save(){store.set('ST',ST);if(dbState!=='db')return;setS('Salvando…');
 function renderNotes(){$('#notes').innerHTML=`${D.pil?`<div class="note2">Piloto: todas as abas mostram a carteira ${D.pilAp?'em 31/10/2026, depois do fechamento carregado na aba Fechamento':'em 30/09/2026, o ponto de partida. Carregue o mês na aba Fechamento e aplique'}.</div>`:''}${D.hip?'<div class="note2">Cenário hipotético de prova: todas as abas estão sendo alimentadas pelo motor com os 9 ativos fictícios. Nenhum número aqui é da tua carteira.</div>':''}<details class="notes" ${store.get('obsOpen',false)?'open':''}><summary>Observações <span class="sub">${esc((ST.notas||'').split('\n')[0].slice(0,110))}</span></summary><textarea id="obs" rows="7" placeholder="Anotações livres. Valem para todas as abas."></textarea><div class="sub" id="obsS">${dbState==='db'?'Salvo no banco de dados.':dbState==='wait'?'Conectando ao banco de dados…':'Sem conexão com o banco. As anotações ficam só neste navegador.'}</div></details>`;
  const ta=$('#obs');ta.value=ST.notas||'';let tm;ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{ST.notas=ta.value;save()},900)};
  $('#notes details').ontoggle=e=>store.set('obsOpen',e.target.open)}
-const tdA=(c,r,i)=>i===0?` data-flag="${esc(r.t)}" class="fg f-${ST.flags[r.t]||''}" title="Clique para marcar: amarelo, vermelho, sem marca"`:c[0]==='teto'?` data-teto="${esc(r.t)}" class="ed" title="${esc((ST.tetos[r.t]||{}).nota||'Clique para editar o preço-teto')}"`:` class="${c[2]==='txt'?'l':''}"`;
+const tdA=(c,r,i)=>i===0?` data-flag="${esc(r.t)}" class="fg f-${ST.flags[r.t]||''}${r.setor==='Caixa'?' cxh':''}" title="Clique para marcar: amarelo, vermelho, sem marca"`:c[0]==='teto'?` data-teto="${esc(r.t)}" class="ed" title="${esc((ST.tetos[r.t]||{}).nota||'Clique para editar o preço-teto')}"`:` class="${c[2]==='txt'?'l':''}${c[0]==='setor'&&r.setor==='Caixa'?' cxh':''}"`;
 function tetoEd(tk){const r=[...D.acoes,...D.exterior].find(x=>x.t===tk),o=JSON.parse(JSON.stringify(ST.tetos[tk]||{hist:[]}));let m=$('#md');if(!m){m=document.createElement('div');m.id='md';m.className='modal';document.body.appendChild(m)}
  m.hidden=false;m.innerHTML=`<div class="mbox"><h2>Preço-teto de ${esc(tk)}</h2><label>Valor <input id="tv" type="number" step="0.01" value="${r.teto??''}"></label><label>Por que esse valor <textarea id="tn" rows="3"></textarea></label>
  <div class="sub">${(o.hist||[]).length?'Histórico: '+o.hist.slice().reverse().map(h=>`${dt(h.d)} → ${num(h.v)}${h.nota?' ('+esc(h.nota)+')':''}`).join(' · '):'Valor da planilha: '+num(r.teto0)+'. Ainda sem alterações.'}</div>
@@ -503,6 +504,7 @@ function tetoEd(tk){const r=[...D.acoes,...D.exterior].find(x=>x.t===tk),o=JSON.
  $('#tn').value=o.nota||'';$('#tcx').onclick=()=>{m.hidden=true};
  $('#tsv').onclick=()=>{const v=parseFloat($('#tv').value);if(!isFinite(v)||v<=0)return;const nota=$('#tn').value.trim();o.hist=o.hist||[];o.hist.push({d:new Date().toISOString().slice(0,10),v,nota});o.v=v;o.nota=nota;ST.tetos=Object.assign({},ST.tetos,{[tk]:o});save();m.hidden=true;const y=scrollY;posicoes();scrollTo(0,y)}}
 
+const taxaC=(c,r,h)=>c[0]==='taxa'&&r.ir>0?`<b class="tx" title="Taxa líquida. Taxa bruta: ${num(r.taxaB,2)} · imposto considerado: ${num(r.ir*100,1)}%">${h}</b>`:h;
 const cotD=d=>typeof d==='string'&&d.length>=10?d.slice(8,10)+'/'+d.slice(5,7):'';
 const cotMk=(c,r,g)=>!window.COT_AP||c[0]!==(g.cols.some(x=>x[0]==='preco')?'preco':'valor')?'':r.cot?`<i class="cotd on" title="Atualizado pelo robô${cotD(r.cot)?' com dado de '+cotD(r.cot):''}"></i>`:'<i class="cotd" title="Valor do último fechamento"></i>';
 // ---------- modelo ----------
@@ -705,7 +707,7 @@ function table(g){
  <div class="pop"><button class="btn" data-menu>Colunas</button><div class="menu" hidden>${g.cols.slice(1).map(c=>`<label><input type="checkbox" id="ck_${g.id}_${c[0]}" data-col="${c[0]}" ${hid.includes(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div></div>
  ${bar(g)}
  <div class="tw"><table ${W?`style="table-layout:fixed;width:${sum(cols,wOf)}px"`:''}>${W?`<colgroup>${cols.map(c=>`<col style="width:${wOf(c)}px">`).join('')}</colgroup>`:''}<thead><tr>${cols.map(c=>`<th tabindex="0" data-k="${c[0]}" class="${c[2]==='txt'?'l':''}">${c[1]}${s&&s.k===c[0]?(s.d>0?' ↑':' ↓'):''}<span class="rs"></span></th>`).join('')}</tr></thead>
- <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}>${F[c[2]](r[c[0]],r,g)}${cotMk(c,r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}</td>`).join('')}</tr>`).join('')}</tbody>
+ <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}>${taxaC(c,r,F[c[2]](r[c[0]],r,g))}${cotMk(c,r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}</td>`).join('')}</tr>`).join('')}</tbody>
  <tfoot><tr>${cols.map((c,i)=>`<td>${i===0?(flt?'Subtotal '+esc(flt):'Total'):tot[c[0]]!=null?F[c[2]](tot[c[0]],null,g):''}</td>`).join('')}</tr></tfoot></table></div>${ENCG[g.id]!=null?`<div class="sub">Rentabilidade total deste grupo, com as encerradas: aberta <b class="${sg(g.rent)}">${brl(g.rent,0)}</b> + encerrada <b class="${sg(ENCG[g.id])}">${brl(ENCG[g.id],0)}</b> = <b class="${sg(g.rent+ENCG[g.id])}">${brl(g.rent+ENCG[g.id],0)}</b>${ex&&D.totais.fxCaixa?`. Efeito do câmbio sobre os dólares remetidos: <b class="${sg(D.totais.fxCaixa)}">${brl(D.totais.fxCaixa,0)}</b>`:''}</div>`:''}</div>`}
 function dyC(c){const P=D.prov12,v=c.id==='acoes'?[P.acoes,c.g[0].valor,'R$ ','carteira direta']:c.id==='fiis'?[P.fiis,c.valor,'R$ ','classe']:c.id==='ext'?[P.extUsd,c.g[0].valor/D.usd,'US$ ','stocks e ETFs']:null;
  return v&&v[0]!=null?`<span class="m num x" title="Proventos recebidos nos últimos 12 meses (${v[3]}) sobre o valor atual"><small>DY 12m</small>${pct(v[0]/v[1],1)} · ${v[2]}${num(v[0],0)}</span>`:''}
@@ -954,7 +956,11 @@ function robo(C,u){const d=document.createElement('div');d.id='robo';const n=doc
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='backup-carteira-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(x){alert('Não consegui gerar o backup: '+(x&&x.message||x))}bk.textContent='Baixar backup'};
  const im=document.createElement('label');im.textContent='Importar arquivo';const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';im.appendChild(fi);
  fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=JSON.parse(await f.text());
-   if(c.patch&&c.patch.cotas){const bs=await jdoc('dados/base');let n=0;[...bs.fundosAcoes,...bs.fundosExt].forEach(r=>{const v=c.patch.cotas[r.t];if(typeof v==='number'&&v>0){r.cotas=v;n++}});await jset('dados/base',bs);alert(n+' fundo(s) com quantidade de cotas gravada.');location.reload()}
+   if(c.patch){const P=c.patch,msg=[];
+    if(P.cotas||P.rf){const bs=await jdoc('dados/base');let n=0,m=0;if(P.cotas)[...bs.fundosAcoes,...bs.fundosExt].forEach(r=>{const v=P.cotas[r.t];if(typeof v==='number'&&v>0){r.cotas=v;n++}});
+     if(P.rf)bs.rf.forEach(r=>{const v=P.rf[r.t];if(v&&v.ir>0){r.ir=v.ir;r.taxaB=v.taxaB;m++}});await jset('dados/base',bs);if(P.cotas)msg.push(n+' fundo(s) com cotas');if(P.rf)msg.push(m+' título(s) com taxa bruta e imposto')}
+    if(P.tetos){const es=(await jdoc('estado/carteira'))||{};es.tetos=Object.assign({},P.tetos,es.tetos||{});await jset('estado/carteira',es);try{localStorage.removeItem('ST')}catch(x){}msg.push(Object.keys(P.tetos).length+' anotação(ões) de preço-teto')}
+    alert('Gravado: '+(msg.join(', ')||'nada')+'.');location.reload()}
    else if(c.base&&c.pb&&c.demo&&c.mov){if(!confirm('Isso substitui TODOS os dados do banco pelos do arquivo. Continuar?'))return;await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);try{localStorage.removeItem('ST')}catch(x){}alert('Dados restaurados.');location.reload()}
    else alert('Não reconheci esse arquivo.')}catch(x){alert('Não deu certo: '+(x&&x.message||x))}fi.value=''};
  d.append(sp,s2,bk,im,b)}
