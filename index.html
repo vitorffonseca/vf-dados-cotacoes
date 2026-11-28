@@ -466,7 +466,7 @@ const D=DS==='hip'?hipD():DS==='pil'?pilD():D_REAL;
  D.fiis.forEach(r=>{br(r,(C.b3||{})[r.t]);const k=(C.cad||{})[r.t];if(k&&k.vp>0&&r.preco>0)r.pvp=r.preco/k.vp;if(r.rend>0&&r.preco>0)r.dyM=r.rend*12/r.preco});
  D.exterior.forEach(r=>{if(!(r.qtd>0))return;const q=(C.ext||{})[r.t],v0=r.valor,r0=r.rent,cu=r.qtd*r.pm;if(ok(r,q)){r.preco=q.p;ap.n++;r.cot=C.dia||true;if(r.teto>0)r.desc=q.p/r.teto-1}
   r.valorUsd=r.qtd*r.preco;r.rentUsd=r.valorUsd-cu+(r.prov||0);r.valor=r.valorUsd*usd;r.rent=r.rentUsd*usd;if(cu>0)r.rentp=r.rentUsd/cu;dV+=r.valor-v0;dR+=r.rent-r0});
- const FCN=[[/Real Investor 70/i,'33.588.607/0001-93'],[/Organon/i,'17.400.251/0001-66'],[/Real Investor 100/i,'41.035.989/0001-56'],[/WHG/i,'47.086.209/0001-83']];ap.nf=0;
+ const FCN=[[/Real Investor 70/i,'33.588.607/0001-93'],[/Organon/i,'17.400.251/0001-66'],[/Real Investor 100/i,'41.035.989/0001-56']];ap.nf=0;
  [...D.fundosAcoes,...D.fundosExt].forEach(r=>{const m=FCN.find(x=>x[0].test(r.t)),f=m&&(C.fundos||{})[m[1]];if(!(r.cotas>0)||!f||!(f.cota>0))return;const v=r.cotas*f.cota;if(r.valor>0&&Math.abs(v/r.valor-1)>0.5){ap.susp.push(r.t+' (cota '+f.cota+')');return}
   const v0=r.valor,r0=r.rent;r.valor=v;r.rent=v-r.aplic;if(r.aplic>0)r.rentp=r.rent/r.aplic;r.cot=f.d||true;dV+=r.valor-v0;dR+=r.rent-r0;ap.nf++});
  D.usd=usd;D.totais.total+=dV;D.totais.rentAberta+=dR;D.totais.rentTotal+=dR;window.COT_AP=ap})();
@@ -933,6 +933,7 @@ render();renderNotes();
 </script>
 <script>
 const CFG={apiKey:"AIzaSyBxYJeJLzBOZfHoOLOLR6IbWTaQjgcVsAs",authDomain:"vf-controle-de-investimentos.firebaseapp.com",projectId:"vf-controle-de-investimentos",storageBucket:"vf-controle-de-investimentos.firebasestorage.app",messagingSenderId:"377789563680",appId:"1:377789563680:web:6920c17ed8055b05454d45"};
+const COT_API='https://api.github.com/repos/vitorffonseca/vf-dados-cotacoes/contents/dados/cotacoes.json';
 const COT_URL='https://raw.githubusercontent.com/vitorffonseca/vf-dados-cotacoes/main/dados/cotacoes.json';
 firebase.initializeApp(CFG);const AUTH=firebase.auth(),FS=firebase.firestore();
 const G=document.getElementById('gate'),h=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -973,7 +974,8 @@ AUTH.onAuthStateChanged(async u=>{if(!u)return login();if(started)return;
  gate('<p>Carregando os dados…</p>');
  try{const [base,pb,demo,mov]=await Promise.all(['dados/base','dados/pb','dados/demo','dados/mov'].map(jdoc));
   if(!base||!pb||!demo||!mov)return carga(u);
-  let C=null;try{C=await fetch(COT_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}
+  let C=null;try{C=await fetch(COT_API,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}
+  if(!C)try{C=await fetch(COT_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}
   started=true;window.COT=C;G.style.display='none';G.innerHTML='';robo(C,u);APP({base,pb,demo,mov});
   const AP=window.COT_AP,sp=document.querySelector('#robo span');if(AP&&sp){sp.textContent+=' · preços aplicados a '+AP.n+' posições'+(AP.nf?' e '+AP.nf+' fundo(s)':'')+' · dólar R$ '+AP.usd.toFixed(4).replace('.',',')+(AP.sem.length?' · sem cotação: '+AP.sem.join(', '):'')+(AP.susp.length?' · preço suspeito, não aplicado: '+AP.susp.join(', '):'');if(AP.susp.length)sp.className='al'}else if(C&&sp)sp.textContent+=' · neste modo os preços são os do fechamento';
  }catch(e){const neg=e&&(e.code==='permission-denied'||/permission/i.test(e.message||''));
