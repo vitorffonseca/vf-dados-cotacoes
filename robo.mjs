@@ -155,7 +155,8 @@ async function main() {
   } catch (e) { erros.push('aba Hist: ' + e.message); }
 
   // 4d. Tesouro Direto: preço e taxa do dia, e histórico de taxas desde 2023 (Tesouro Transparente), uma vez por dia
-  if (out.tesouroDia !== hoje || process.env.FORCAR_FUNDOS) {
+  // desligado: o site do Tesouro recusa a conexão do servidor do GitHub (curl 35). A página atualiza pelo navegador. Para testar de novo, defina TESOURO=1.
+  if (process.env.TESOURO === '1' && (out.tesouroDia !== hoje || process.env.FORCAR_FUNDOS)) {
     try {
       const TES = [['Tesouro IPCA+', '15/05/2029'], ['Tesouro IPCA+', '15/05/2035'], ['Tesouro IPCA+', '15/05/2040']];
       const TDU = 'https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv';

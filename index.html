@@ -1113,7 +1113,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='29/11 18:53';
+ let t='Cotações: sem dados do robô.';const VER='29/11 19:07';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  const sp=document.createElement('span');sp.textContent=t+' · versão da página: '+VER;if(C&&((C.erros||[]).length||(C.alertas||[]).length||(Date.now()-new Date(C.atualizado))/36e5>96))sp.className='al';if(C)sp.title=[...(C.erros||[]),...(C.alertas||[])].join('\n');
@@ -1130,7 +1130,20 @@ function robo(C,u){const d=document.createElement('div');d.id='robo';const n=doc
     alert('Gravado: '+(msg.join(', ')||'nada')+'.');location.reload()}
    else if(c.base&&c.pb&&c.demo&&c.mov){if(!confirm('Isso substitui TODOS os dados do banco pelos do arquivo. Continuar?'))return;await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);if(Array.isArray(c.fech)){const at=await jcol('fech');for(const f of at)if(!c.fech.some(x=>x.m===f.m))await FS.doc('fech/'+f.m).delete();for(const f of c.fech)if(f&&f.m)await jset('fech/'+f.m,f)}await jset('dados/base',c.base);try{localStorage.removeItem('ST')}catch(x){}alert('Dados restaurados.');location.reload()}
    else alert('Não reconheci esse arquivo.')}catch(x){alert('Não deu certo: '+(x&&x.message||x))}fi.value=''};
- d.append(sp,s2,bk,im,b)}
+ // Tesouro Direto: o site do Tesouro não aceita o robô (servidor fora do Brasil), então a atualização parte do navegador
+ const TDU='https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv';
+ const tdLer=async txt=>{const L=txt.split(/\r?\n/),cab=L[0].replace(/^﻿/,'').split(';').map(x=>x.trim().toLowerCase().replace(/\s+/g,' ')),ix=n=>cab.indexOf(n),iT=ix('tipo titulo'),iV=ix('data vencimento'),iB=ix('data base'),iTC=ix('taxa compra manha'),iTV=ix('taxa venda manha'),iPC=ix('pu compra manha'),iPV=ix('pu venda manha');
+  if([iT,iV,iB,iTC,iPV].some(i=>i<0))throw new Error('não reconheci as colunas do arquivo: '+L[0].slice(0,200));
+  const nb=x=>{x=String(x||'').trim();if(!x)return null;const n=Number(x.includes(',')?x.replace(/\./g,'').replace(',','.'):x);return isFinite(n)?n:null},iso=x=>x.split('/').reverse().join('-'),T={};
+  (window.TDNOMES||[]).forEach(n=>{const m=/^(Tesouro .+) (\d{4})$/.exec(n);if(m)T[n]={tp:m[1],ano:m[2],venc:'',atual:null,hist:{}}});
+  for(let i=1;i<L.length;i++){const c=L[i].split(';');if(c.length<=iPV)continue;for(const n in T){const t=T[n];if(c[iT]!==t.tp||String(c[iV]).slice(6)!==t.ano)continue;const d=iso(c[iB]),tc=nb(c[iTC]),pv=nb(c[iPV]);t.venc=iso(c[iV]);if(d>='2023-01-01')t.hist[d]=[tc,nb(c[iPC])];if(pv>0&&(!t.atual||d>t.atual.d))t.atual={d,puV:pv,puC:nb(c[iPC]),taxaC:tc,taxaV:nb(c[iTV])}}}
+  const ok=Object.keys(T).filter(n=>T[n].atual);if(!ok.length)throw new Error('não achei no arquivo os títulos da carteira ('+(window.TDNOMES||[]).join(', ')+')');
+  const out={};ok.forEach(n=>out[n]={venc:T[n].venc,atual:T[n].atual,hist:T[n].hist});await jset('dados/tesouro',{atualizado:new Date().toISOString(),titulos:out});
+  alert('Tesouro atualizado: '+ok.map(n=>n+' em '+T[n].atual.d.split('-').reverse().join('/')+' a R$ '+T[n].atual.puV.toFixed(2).replace('.',',')).join(' · '));location.reload()};
+ const td=document.createElement('button');td.type='button';const tdE=C&&C.tesEm?new Date(C.tesEm):null;td.textContent='Atualizar Tesouro'+(tdE?' (último: '+tdE.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+')':'');
+ const tf=document.createElement('input');tf.type='file';tf.accept='.csv,text/csv';tf.style.display='none';tf.onchange=async e=>{const f=e.target.files[0];if(!f)return;td.textContent='Lendo o arquivo…';try{await tdLer(await f.text())}catch(x){alert('Não deu certo: '+(x&&x.message||x));td.textContent='Atualizar Tesouro'}tf.value=''};
+ td.onclick=async()=>{td.textContent='Baixando do Tesouro…';try{const r=await fetch(TDU,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);await tdLer(await r.text())}catch(x){td.textContent='Atualizar Tesouro';if(confirm('Não consegui baixar direto do site do Tesouro por aqui. Vou abrir o arquivo oficial numa aba nova para tu baixar; depois é só selecionar o arquivo baixado (precotaxatesourodireto.csv). Continuar?')){window.open(TDU,'_blank');tf.click()}}};
+ d.append(sp,s2,bk,im,td,tf,b)}
 let started=false;
 AUTH.onAuthStateChanged(async u=>{if(!u)return login();if(started)return;
  gate('<p>Carregando os dados…</p>');
@@ -1144,7 +1157,8 @@ AUTH.onAuthStateChanged(async u=>{if(!u)return login();if(started)return;
   window.FECH={set:(m,d)=>jset('fech/'+m,d),del:m=>FS.doc('fech/'+m).delete()};
   let C=null;try{C=await fetch(COT_API,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}
   if(!C)try{C=await fetch(COT_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}
-  if(C){let T=null;try{T=await fetch(COT_API.replace('cotacoes.json','tesouro.json'),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}if(!T)try{T=await fetch(COT_URL.replace('cotacoes.json','tesouro.json')+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}C.tes=T&&T.titulos||{}}
+  if(C){let T=null;try{T=await fetch(COT_API.replace('cotacoes.json','tesouro.json'),{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}if(!T)try{T=await fetch(COT_URL.replace('cotacoes.json','tesouro.json')+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null)}catch(e){}const tdb=await jdoc('dados/tesouro').catch(()=>null);C.tes=(T&&T.titulos&&Object.keys(T.titulos).length?T.titulos:null)||(tdb&&tdb.titulos)||{};C.tesEm=tdb&&tdb.atualizado||null}
+  window.TDNOMES=[...new Set([...(base.rf||[]),...(pb.base||[])].map(r=>r.t).filter(t=>/^Tesouro /.test(t)))];
   started=true;window.COT=C;G.style.display='none';G.innerHTML='';robo(C,u);APP({base,pb,demo,mov,fech});
   const AP=window.COT_AP,sp=document.querySelector('#robo span');if(AP&&sp){sp.textContent+=' · preços aplicados a '+AP.n+' posições'+(AP.nf?' e '+AP.nf+' fundo(s)':'')+(AP.nt?' e '+AP.nt+' título(s) do Tesouro':'')+' · dólar R$ '+AP.usd.toFixed(4).replace('.',',')+(AP.sem.length?' · sem cotação: '+AP.sem.join(', '):'')+(AP.susp.length?' · preço suspeito, não aplicado: '+AP.susp.join(', '):'');if(AP.susp.length)sp.className='al'}
  }catch(e){const neg=e&&(e.code==='permission-denied'||/permission/i.test(e.message||''));
