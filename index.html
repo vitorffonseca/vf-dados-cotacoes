@@ -821,8 +821,10 @@ const tipoRF=r=>/^tesouro/i.test(r.t)?'Tesouro':/^(CDB|LCA|LCI|LCD)/i.test(r.t)?
 const DIMS={ac:[['Setor',r=>r.setor]],ex:[['Setor',r=>r.setor]],fi:[['Segmento',r=>r.setor],['Gestora',r=>r.gest]],rf:[['Indexador',r=>IDX(r.idx)],['Tipo de emissor',tipoRF],['Emissor',emissor]]};
 const dimSel=store.get('dimSel',{}),segF={};
 const dimFn=g=>{const ds=DIMS[g.id];return ds?r=>ds[Math.min(dimSel[g.id]||0,ds.length-1)][1](r)||'Outros':null};
+const corSeg=(k,i)=>/^caixa$/i.test(String(k))?'var(--c-caixa)':PAL[i%PAL.length];
+function segMap(g){const ds=DIMS[g.id];if(!ds)return null;const di=Math.min(dimSel[g.id]||0,ds.length-1),fn=r=>ds[di][1](r)||'Outros',o={};g.rows.forEach(r=>{const k=fn(r);o[k]=(o[k]||0)+r.valor});const map={};Object.entries(o).sort((a,b)=>b[1]-a[1]).forEach((x,i)=>map[x[0]]=corSeg(x[0],i));return{fn,map,col:g.id==='rf'?(di===0?'idx':null):di===0?'setor':g.id==='fi'&&di===1?'gest':null}}
 function bar(g){const ds=DIMS[g.id];if(!ds)return'';const di=Math.min(dimSel[g.id]||0,ds.length-1),o={};g.rows.forEach(r=>{const k=ds[di][1](r)||'Outros';o[k]=(o[k]||0)+r.valor});const e=Object.entries(o).sort((a,b)=>b[1]-a[1]),T=sum(e,x=>x[1]),sel=segF[g.id],op=x=>sel&&sel!==x[0]?'opacity:.3;':'';
- return `${ds.length>1||sel?`<div class="gh"><span></span><div class="chips">${ds.length>1?ds.map((x,i)=>`<button data-dim="${i}" aria-pressed="${i===di}">${x[0]}</button>`).join(''):''}${sel?'<button data-seg="">Limpar filtro: '+esc(sel)+'</button>':''}</div></div>`:''}<div class="sbar">${e.map((x,i)=>`<i data-seg="${esc(x[0])}" style="${op(x)}cursor:pointer;width:${x[1]/T*100}%;background:${PAL[i%PAL.length]}" title="${x[0]}: ${brl(x[1])} (${pct(x[1]/T)}). Clique para filtrar a lista.">${x[1]/T>.06?pct(x[1]/T,0):''}</i>`).join('')}</div><div class="legend">${e.map((x,i)=>`<span data-seg="${esc(x[0])}" style="${op(x)}cursor:pointer" title="${brl(x[1])}. Clique para filtrar a lista."><i class="dot" style="background:${PAL[i%PAL.length]}"></i>${x[0]} <b>${pct(x[1]/T)}</b></span>`).join('')}</div>`}
+ return `${ds.length>1||sel?`<div class="gh"><span></span><div class="chips">${ds.length>1?ds.map((x,i)=>`<button data-dim="${i}" aria-pressed="${i===di}">${x[0]}</button>`).join(''):''}${sel?'<button data-seg="">Limpar filtro: '+esc(sel)+'</button>':''}</div></div>`:''}<div class="sbar">${e.map((x,i)=>`<i data-seg="${esc(x[0])}" style="${op(x)}cursor:pointer;width:${x[1]/T*100}%;background:${corSeg(x[0],i)}" title="${x[0]}: ${brl(x[1])} (${pct(x[1]/T)}). Clique para filtrar a lista.">${x[1]/T>.06?pct(x[1]/T,0):''}</i>`).join('')}</div><div class="legend">${e.map((x,i)=>`<span data-seg="${esc(x[0])}" style="${op(x)}cursor:pointer" title="${brl(x[1])}. Clique para filtrar a lista."><i class="dot" style="background:${corSeg(x[0],i)}"></i>${x[0]} <b>${pct(x[1]/T)}</b></span>`).join('')}</div>`}
 const rcOf=t=>D.riscos[t]||D.riscos[Object.keys(D.riscos).find(k=>k.startsWith(t)||t.startsWith(k))];
 const bandC=(cid,v)=>(cid==='fiis'&&v>2.85)||(cid==='rf'&&v>2.8)?Math.max(3,riskBand(v)):riskBand(v);
 function riscoEd(tk){const r=ALLR().find(x=>x.t===tk);if(!r)return;const cur=(rcOf(tk)||[]).slice(0,RL.length),W=D.riscoW;let m=$('#md');if(!m){m=document.createElement('div');m.id='md';m.className='modal';document.body.appendChild(m)}
@@ -837,7 +839,7 @@ D.enc.filter(e=>e.sec.startsWith('Geral')).forEach(e=>ENC[aT.has(e.t)?'acoes':fT
 const ENCG={ac:ENC.acoes-ET_.fundos,fa:ET_.fundos,ex:ENC.ext,fe:0};
 function table(g){
  const hid=store.get('cols_'+g.id,null)||g.cols.filter(c=>!c[3]).map(c=>c[0]);
- const cols=g.cols.filter(c=>!hid.includes(c[0])),s=sortS[g.id]||{k:'valor',d:-1};
+ const cols=g.cols.filter(c=>!hid.includes(c[0])),s=sortS[g.id]||{k:'valor',d:-1},sm=segMap(g);
  const fn=dimFn(g),flt=fn&&segF[g.id];let rows=g.rows.filter(r=>!flt||fn(r)===flt);if(s)rows.sort((a,b)=>{const x=a[s.k],y=b[s.k];return(x==null?1:y==null?-1:typeof x==='string'?x.localeCompare(y):x-y)*s.d});
  const wav=k=>{const a=rows.filter(r=>r[k]!=null);return a.length?sum(a,r=>r.valor*r[k])/sum(a,r=>r.valor):null};
  const tV=sum(rows,r=>r.valor),tR=sum(rows,r=>r.rent);
@@ -847,7 +849,7 @@ function table(g){
  <div class="pop"><button class="btn" data-menu>Colunas</button><div class="menu" hidden>${g.cols.slice(1).map(c=>`<label><input type="checkbox" id="ck_${g.id}_${c[0]}" data-col="${c[0]}" ${hid.includes(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div></div>
  ${bar(g)}
  <div class="tw"><table ${W?`style="table-layout:fixed;width:${sum(cols,wOf)}px"`:''}>${W?`<colgroup>${cols.map(c=>`<col style="width:${wOf(c)}px">`).join('')}</colgroup>`:''}<thead><tr>${cols.map(c=>`<th tabindex="0" data-k="${c[0]}" class="${c[2]==='txt'||c[0]==='risco'?'l':''}">${c[1]}${s&&s.k===c[0]?(s.d>0?' ↑':' ↓'):''}<span class="rs"></span></th>`).join('')}</tr></thead>
- <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}>${taxaC(c,r,F[c[2]](r[c[0]],r,g))}${cotMk(c,r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}</td>`).join('')}</tr>`).join('')}</tbody>
+ <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}${sm&&sm.col===c[0]&&sm.map[sm.fn(r)]?` style="background:color-mix(in srgb,${sm.map[sm.fn(r)]} 26%,var(--surface))"`:''}>${taxaC(c,r,F[c[2]](r[c[0]],r,g))}${cotMk(c,r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}</td>`).join('')}</tr>`).join('')}</tbody>
  <tfoot><tr>${cols.map((c,i)=>`<td>${i===0?(flt?'Subtotal '+esc(flt):'Total'):tot[c[0]]!=null?F[c[2]](tot[c[0]],null,g):''}</td>`).join('')}</tr></tfoot></table></div>${ENCG[g.id]!=null?`<div class="sub">Rentabilidade total deste grupo, com as encerradas: aberta <b class="${sg(g.rent)}">${brl(g.rent,0)}</b> + encerrada <b class="${sg(ENCG[g.id])}">${brl(ENCG[g.id],0)}</b> = <b class="${sg(g.rent+ENCG[g.id])}">${brl(g.rent+ENCG[g.id],0)}</b>${ex&&D.totais.fxCaixa?`. Efeito do câmbio sobre os dólares remetidos: <b class="${sg(D.totais.fxCaixa)}">${brl(D.totais.fxCaixa,0)}</b>`:''}</div>`:''}</div>`}
 function dyC(c){const P=D.prov12,v=c.id==='acoes'?[P.acoes,c.g[0].valor,'R$ ','carteira direta']:c.id==='fiis'?[P.fiis,c.valor,'R$ ','classe']:c.id==='ext'?[P.extUsd,c.g[0].valor/D.usd,'US$ ','stocks e ETFs']:null;
  return v&&v[0]!=null?`<span class="m num x" title="Proventos recebidos nos últimos 12 meses (${v[3]}) sobre o valor atual"><small>DY 12m</small>${pct(v[0]/v[1],1)} · ${v[2]}${num(v[0],0)}</span>`:''}
@@ -1131,7 +1133,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='29/11 19:58';
+ let t='Cotações: sem dados do robô.';const VER='29/11 20:02';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  const sp=document.createElement('span');sp.textContent=t+' · versão da página: '+VER;if(C&&((C.erros||[]).length||(C.alertas||[]).length||(Date.now()-new Date(C.atualizado))/36e5>96))sp.className='al';if(C)sp.title=[...(C.erros||[]),...(C.alertas||[])].join('\n');
