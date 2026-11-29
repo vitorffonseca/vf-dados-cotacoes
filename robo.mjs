@@ -25,8 +25,9 @@ const ehB3 = t => /^[A-Z]{4}\d{1,2}$/.test(t);
 async function pega(url, headers = {}, texto = false) {
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(url, { headers, redirect: 'follow' });
+      const r = await fetch(i ? url + (url.includes('?') ? '&' : '?') + '_=' + Date.now() : url, { headers: { 'Cache-Control': 'no-cache', ...headers }, redirect: 'follow', cache: 'no-store' });
       if (r.ok) return texto ? await r.text() : await r.json();
+      if (r.status === 304) { await pausa(1500); continue; }   // resposta "sem alteração": tenta de novo sem cache
       if (r.status === 429 || r.status >= 500) { await pausa(2000 * (i + 1)); continue; }
       throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 150));
     } catch (e) { if (i === 2) throw e; await pausa(2000); }
@@ -137,6 +138,7 @@ async function main() {
           }
         } catch (e) { erros.push('CVM ' + m + ': ' + String(e.message).slice(0, 160)); }
       }
+      Object.keys(out.fundos).forEach(c => { if (!FUNDOS[c]) delete out.fundos[c]; });   // tira fundos que saíram da lista
       Object.keys(FUNDOS).forEach(c => { if (!out.fundos[c]) erros.push('fundo sem cota na CVM: ' + FUNDOS[c] + ' (' + c + ')'); });
       out.fundosDia = hoje;
     } catch (e) { erros.push('fundos: ' + e.message); }
@@ -156,7 +158,9 @@ async function main() {
   if (out.tesouroDia !== hoje || process.env.FORCAR_FUNDOS) {
     try {
       const TES = [['Tesouro IPCA+', '15/05/2029'], ['Tesouro IPCA+', '15/05/2035'], ['Tesouro IPCA+', '15/05/2040']];
-      execSync('curl -sfL --max-time 240 -o /tmp/td.csv "https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv"');
+      const TDU = 'https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv';
+      try { execSync(`curl -sSfL --retry 2 --retry-delay 5 --connect-timeout 30 --max-time 300 -A "Mozilla/5.0 (X11; Linux x86_64)" -H "Accept: text/csv,*/*" -o /tmp/td.csv "${TDU}"`, { stdio: ['ignore', 'pipe', 'pipe'] }); }
+      catch (e) { throw new Error('download falhou (curl ' + e.status + '): ' + String(e.stderr || '').trim().slice(-160)); }
       const cab = execSync('head -1 /tmp/td.csv').toString().replace(/^\uFEFF/, '').trim().split(';').map(x => x.trim().toLowerCase().replace(/\s+/g, ' '));
       const ix = n => cab.indexOf(n), iT = ix('tipo titulo'), iV = ix('data vencimento'), iB = ix('data base'), iTC = ix('taxa compra manha'), iTV = ix('taxa venda manha'), iPC = ix('pu compra manha'), iPV = ix('pu venda manha');
       if ([iT, iV, iB, iTC, iPV].some(i => i < 0)) throw new Error('colunas inesperadas: ' + cab.join(','));
@@ -174,7 +178,7 @@ async function main() {
       await mkdir('dados', { recursive: true });
       await writeFile('dados/tesouro.json', JSON.stringify({ atualizado: new Date().toISOString(), titulos: T }));
       out.tesouro = Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v.atual])); out.tesouroDia = hoje;
-    } catch (e) { erros.push('Tesouro: ' + String(e.message).slice(0, 200)); }
+    } catch (e) { erros.push('Tesouro: ' + String(e.message).slice(0, 260)); }
   }
 
   // 5. Banco Central
