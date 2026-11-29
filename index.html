@@ -116,7 +116,7 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 #robo .al{color:var(--neg)}
 #robo label{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;cursor:pointer;color:var(--fg)}#robo input{display:none}
 .cxh{background:color-mix(in srgb,var(--c-caixa) 38%,var(--surface))}.f-y.cxh,.f-r.cxh{background:inherit}.tx{font-weight:700;border-bottom:1px dotted var(--muted);cursor:help}
-#fxT th.fxg{text-align:center;border-left:1px solid var(--line)}#fxT .fxc{border-left:1px solid var(--line)}#fxT tr.fxh{cursor:pointer}#fxT tr.fxh td{font-weight:600}#fxT tr.fxd td{color:var(--muted);font-size:12px}#fxT tr.fxs td{background:var(--surface2);font-weight:600}#fxT tr.fx1 td{background:color-mix(in srgb,var(--accent) 11%,var(--surface))}#fxT tr.fx2 td{background:color-mix(in srgb,var(--pos) 13%,var(--surface))}#fxT tr.fx3 td{background:color-mix(in srgb,var(--k2) 16%,var(--surface))}#fxT tr.fx4 td{background:color-mix(in srgb,var(--neg) 12%,var(--surface));font-weight:600}#fxT .tx{font-weight:inherit}
+#fxT th.fxg{text-align:center;border-left:1px solid var(--line)}#fxT .fxc{border-left:1px solid var(--line)}#fxT tr.fxh{cursor:pointer}#fxT tr.fxh td{font-weight:600}#fxT tr.fxd td{color:var(--muted);font-size:12px}#fxT tr.fxb td{font-weight:600}#fxT tr.fxs td{background:var(--surface2);font-weight:600}#fxT tr.fx1 td{background:color-mix(in srgb,var(--accent) 11%,var(--surface))}#fxT tr.fx2 td{background:color-mix(in srgb,var(--pos) 13%,var(--surface))}#fxT tr.fx3 td{background:color-mix(in srgb,var(--k2) 16%,var(--surface))}#fxT tr.fx4 td{background:color-mix(in srgb,var(--neg) 12%,var(--surface));font-weight:600}#fxT .tx{font-weight:inherit}
 .cotd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;border:1px solid var(--muted);vertical-align:middle}.cotd.on{background:var(--pos);border-color:var(--pos)}
 </style>
 </head>
@@ -334,7 +334,7 @@ function pFech(PB,F,man){man=man||{};const cxM=man.cx||{},vals=man.vals||{},nu=m
  let cxAp=cx.filter(c=>c.dest==='Caixa Nubank'&&c.brl!=null).reduce((s,c)=>s-c.brl,0),realCx=0;
  nu.forEach(n=>{const av=Math.abs(+n.v||0),v=av*(n.tipo==='Resgate'?-1:1);add('caixa',v);aporte+=v;if(n.tipo==='Resgate'){const ap=+n.ap>0?+n.ap:av;cxAp-=ap;realCx+=av-ap}else cxAp+=av});
  const cxK=Object.keys(A).find(x=>A[x].cls==='caixa');if(cxK)A[cxK].aplic1=(A[cxK].aplic1||0)+cxAp;
- const S={};Object.entries(PB.saldo||{}).forEach(([k,v])=>{if(v&&v.fim!=null)S[k]={ini:v.fim,fim:v.fim,usd:v.usd,carr:1}});Object.values(F).forEach(f=>Object.assign(S,f.saldo||{}));const sv=(k,w,fx)=>S[k]&&S[k][w]!=null?S[k][w]*(S[k].usd?fx:1):0;
+ const S={};Object.entries(PB.saldo||{}).forEach(([k,v])=>{if(v&&v.fim!=null)S[k]={ini:v.fim,fim:v.fim,usd:v.usd,carr:1}});Object.values(F).forEach(f=>Object.assign(S,f.saldo||{}));Object.entries(PB.saldo||{}).forEach(([k,v])=>{if(S[k]&&!S[k].carr&&v&&v.fim!=null)S[k]=Object.assign({},S[k],{ini:v.fim})});const sv=(k,w,fx)=>S[k]&&S[k][w]!=null?S[k][w]*(S[k].usd?fx:1):0;
  const corr0=sv('XP','ini')+sv('BTG','ini')+sv('Nomad','ini',PB.usd9),corr1=sv('XP','fim')+sv('BTG','fim')+sv('Nomad','fim',usd);
  const cls={};CLS.forEach(c=>{const as=Object.values(A).filter(a=>a.cls===c),v0=as.reduce((s,a)=>s+(a.v0||0),0),v1=as.reduce((s,a)=>s+(a.v1||0),0),Fc=fl[c]||0;cls[c]={v0,v1,F:Fc,g:v1-v0-Fc}});
  const t9=PB.enc9.tot,AV=Object.values(A),fc=(c,u)=>AV.filter(a=>a.tipo==='cot'&&a.cls===c&&!!a.usd===!!u).reduce((s,a)=>s+(a.fech||0),0);
@@ -471,7 +471,7 @@ function cartD(){let L={};try{L=JSON.parse(localStorage.getItem('ST'))||{}}catch
  const FE=(DADOS.fech||[]).filter(f=>f&&f.m>'2026-09').sort((a,b)=>a.m<b.m?-1:1),pil=L.pil||{};
  const M={};['acoes','fundosAcoes','exterior','fundosExt','fiis','rf'].forEach(k=>D_REAL[k].forEach(r=>M[r.t]=r));
  const hist=D_REAL.hist.filter(h=>h.m<='2026-09').map(h=>Object.assign({},h)),encN=[],movX=[],fluxos={},CL6=['acoes','ext','fiis','rf','caixa','alt'];
- let P={base:PB.base,px:PB.px,usd10:PB.usd10,usd9:PB.usd9,enc9:PB.enc9,acomp9:PB.acomp9,saldo:{}},R=null,usd=PB.usd9,lastM='2026-09';
+ let P={base:PB.base,px:PB.px,usd10:PB.usd10,usd9:PB.usd9,enc9:PB.enc9,acomp9:PB.acomp9,saldo:PB.saldo||{}},R=null,usd=PB.usd9,lastM='2026-09';
  const mkSrc=R=>Object.values(R.A).map(a=>({t:a.t,cls:a.cls,tipo:a.tipo,sub:a.sub,usd:a.usd,q:a.q1,pm:a.q1?a.c1/a.q1:null,prov:a.prov1||0,val:a.v1||0,aplic:a.aplic1,juros:a.juros1||0,conta:a.conta}));
  const rentA=(a,u)=>a.tipo==='val'?a.val-(a.aplic||0)+(a.juros||0):a.val-((a.q||0)*(a.pm||0)-(a.prov||0))*(a.usd?u:1);
  const novasDe=R=>Object.values(R.A).filter(a=>a.fechD).map(a=>({sec:a.usd?'Exterior - USD':a.cls==='fiis'?'FII - encerrados':'Ações - encerradas',t:a.t,data:a.fechD,qtd:0,pmc:null,vc:null,pmv:null,vv:null,prov:0,rent:a.fech,rentp:null,usd:a.usd?1:0,par:0}));
@@ -528,7 +528,7 @@ function cartD(){let L={};try{L=JSON.parse(localStorage.getItem('ST'))||{}}catch
  const ger=(Rl?Object.values(Rl.A).filter(a=>!a.usd&&Math.abs(a.parc1||0)>.005).map(a=>{const o=P.enc9.par.find(x=>x.t===a.t)||{};return{t:a.t,qtd:o.qtd||0,pmc:o.pmc??null,vc:o.vc??null,pmv:o.pmv??null,vv:o.vv??null,rent:a.parc1,rentp:o.vc&&Math.abs(a.parc1-o.rent)<.01?o.rentp:null,data:a.parcD||o.data||''}}):PB.enc9.par).map(x=>Object.assign({sec:'Geral - Vendas parciais',prov:0},x));
  D.enc=D_REAL.enc.filter(e=>e.data<='2026-09-30'&&!e.sec.startsWith('Geral')).concat(ger,encN,Rd?novasDe(Rd):[],Rd?cxRde(pil.nu,mAb):[]);
  D.encTot={acoesPos:rl.acoes,shorts:rl.short,fundos:rl.fundos,fiis:rl.fiis,extBRL:rl.extBRL,rf:rl.rf,cripto:rl.alt-D_REAL.encTot.coe,coe:D_REAL.encTot.coe};D.encUsd=rl.extUsd;
- D.movExtra=movX.concat(Rd?movDe(Rd):[]);D.fluxos=fluxos;D.fluxoCor=fluxos[lastM]||null;if(Rd)D.fluxoRasc=fluxoDe(Rd,mAb,usd);
+ D.movExtra=movX.concat(Rd?movDe(Rd):[]);D.fluxos=Object.assign({},D_REAL.fluxoHist||{},fluxos);D.fluxoCor=fluxos[lastM]||null;if(Rd)D.fluxoRasc=fluxoDe(Rd,mAb,usd);
  let novF={},corrNow=h9.corr||0;
  if(Rd){CL6.forEach(c=>novF[c]=Rd.cls[c].F);const SP=P.saldo||{},ks=[...new Set([...Object.keys(SP),...Object.keys(Rd.saldo)])];
   corrNow=ks.length?sum0(ks,k=>{const s=Rd.saldo[k];if(s&&s.fim!=null&&!s.carr)return s.fim*(s.usd?usd:1);const p=SP[k]||{},u=!!p.usd,adj=sum0(Rd.movs.filter(m=>m.conta===k&&!m.noFlow),m=>m.tipo==='Compra'||m.tipo==='Aplicação'?-m.v:m.tipo==='Venda'||m.tipo==='Provento'||m.tipo==='Cupom'?m.v:0);return((p.fim||0)+adj)*(u?usd:1)}):corrNow}
@@ -574,8 +574,8 @@ let ST={notas:'',flags:{},tetos:{},movs:[],pil:{}},dbRef=null,dbState='local',ch
 const unwrap=s=>!s?null:typeof s.data==='function'?s.data():(s.notas!==undefined||s.flags||s.tetos)?s:(s.data&&typeof s.data==='object')?s.data:null;
 function setS(m){const e=$('#obsS');if(e)e.textContent=m}
 function save(){store.set('ST',ST);if(dbState!=='db')return;setS('Salvando…');chain=chain.then(()=>dbRef.set(ST)).then(()=>setS('Salvo no banco de dados.')).catch(()=>setS('Não consegui salvar no banco. Ficou guardado só neste navegador.'))}
-function renderNotes(){$('#notes').innerHTML=`${D.rasc?`<div class="note2">${mes(D.mAb)} está aberto. As posições já incluem ${[D.rascF?'os arquivos aplicados na aba Fechamento':'',D.rascM?'os lançamentos manuais do mês':''].filter(Boolean).join(' e ')}.</div>`:''}${D.pil?`<div class="note2">Piloto: todas as abas mostram a carteira ${D.pilAp?'em 31/10/2026, depois do fechamento carregado na aba Fechamento':'em 30/09/2026, o ponto de partida. Carregue o mês na aba Fechamento e aplique'}.</div>`:''}${D.hip?'<div class="note2">Cenário hipotético de prova: todas as abas estão sendo alimentadas pelo motor com os 9 ativos fictícios. Nenhum número aqui é da tua carteira.</div>':''}<details class="notes" ${store.get('obsOpen',false)?'open':''}><summary>Observações <span class="sub">${esc((ST.notas||'').split('\n')[0].slice(0,110))}</span></summary><textarea id="obs" rows="7" placeholder="Anotações livres. Valem para todas as abas."></textarea><div class="sub" id="obsS">${dbState==='db'?'Salvo no banco de dados.':dbState==='wait'?'Conectando ao banco de dados…':'Sem conexão com o banco. As anotações ficam só neste navegador.'}</div></details>`;
- const ta=$('#obs');ta.value=ST.notas||'';let tm;ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{ST.notas=ta.value;save()},900)};
+function renderNotes(){$('#notes').innerHTML=`${typeof xDirty!=='undefined'&&xDirty?'<div class="note2" style="background:color-mix(in srgb,var(--k2) 32%,var(--surface));border-color:var(--k2);color:var(--fg)"><b>Há lançamentos manuais que ainda não entraram nas outras abas.</b> <button class="btn" type="button" id="xApl" style="margin-left:8px">Atualizar agora</button></div>':''}${D.rasc?`<div class="note2">${mes(D.mAb)} está aberto. As posições já incluem ${[D.rascF?'os arquivos aplicados na aba Fechamento':'',D.rascM?'os lançamentos manuais do mês':''].filter(Boolean).join(' e ')}.</div>`:''}${D.pil?`<div class="note2">Piloto: todas as abas mostram a carteira ${D.pilAp?'em 31/10/2026, depois do fechamento carregado na aba Fechamento':'em 30/09/2026, o ponto de partida. Carregue o mês na aba Fechamento e aplique'}.</div>`:''}${D.hip?'<div class="note2">Cenário hipotético de prova: todas as abas estão sendo alimentadas pelo motor com os 9 ativos fictícios. Nenhum número aqui é da tua carteira.</div>':''}<details class="notes" ${store.get('obsOpen',false)?'open':''}><summary>Observações <span class="sub">${esc((ST.notas||'').split('\n')[0].slice(0,110))}</span></summary><textarea id="obs" rows="7" placeholder="Anotações livres. Valem para todas as abas."></textarea><div class="sub" id="obsS">${dbState==='db'?'Salvo no banco de dados.':dbState==='wait'?'Conectando ao banco de dados…':'Sem conexão com o banco. As anotações ficam só neste navegador.'}</div></details>`;
+ {const xa=$('#xApl');if(xa)xa.onclick=()=>xSync()}const ta=$('#obs');ta.value=ST.notas||'';let tm;ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{ST.notas=ta.value;save()},900)};
  $('#notes details').ontoggle=e=>store.set('obsOpen',e.target.open)}
 const tdA=(c,r,i)=>i===0?` data-flag="${esc(r.t)}" class="fg f-${ST.flags[r.t]||''}${r.setor==='Caixa'?' cxh':''}" title="Clique para marcar: amarelo, vermelho, sem marca"`:c[0]==='teto'?` data-teto="${esc(r.t)}" class="ed" title="${esc((ST.tetos[r.t]||{}).nota||'Clique para editar o preço-teto')}"`:` class="${c[2]==='txt'?'l':''}${c[0]==='setor'&&r.setor==='Caixa'?' cxh':''}"`;
 function tetoEd(tk){const r=[...D.acoes,...D.exterior].find(x=>x.t===tk),o=JSON.parse(JSON.stringify(ST.tetos[tk]||{hist:[]}));let m=$('#md');if(!m){m=document.createElement('div');m.id='md';m.className='modal';document.body.appendChild(m)}
@@ -831,12 +831,14 @@ function fluxoMx(){const ks=Object.keys(D.fluxos||{}).sort(),ops=ks.map(k=>[k,me
  const n0=(v,u,t)=>Math.abs(v||0)<.005?'<span class="sub">–</span>':`<span class="${v<0?'neg':''}${t?' tx':''}"${tipo(t)}>${num(v,u?2:0)}</span>`;
  const row=(o,cl,lab,at)=>`<tr class="${cl}"${at||''}><td class="l">${lab}</td><td>${n0(o.ap)}</td>${cols.map(c=>`<td class="${c.k==='Conta'?'fxc':''}">${n0(o.c[c.key],c.u,(o.t||{})[c.key])}</td>`).join('')}</tr>`;
  const tot={ap:0,c:{}};T.grupos.forEach(g=>{tot.ap+=g.ap;Object.entries(g.c).forEach(e=>tot.c[e[0]]=(tot.c[e[0]]||0)+e[1])});
- const corpo=T.grupos.map(g=>{const ab=fxOpen.includes(g.k);return row(g,'fxh fx'+g.cor,(g.det.length?(ab?'▾ ':'▸ '):'')+g.lab+(g.det.length?' <span class="sub">'+g.det.length+'</span>':''),` data-fx="${g.k}"`)+(ab?g.det.slice().sort((a,b)=>a.d<b.d?-1:1).map(o=>row(o,'fxd',(o.d?dt(o.d)+' · ':'')+esc(o.lab))).join(''):'')}).join('');
+ const corpo=T.grupos.map(g=>{const ab=fxOpen.includes(g.k);return row(g,'fxh fx'+g.cor,(g.det.length?'<span class="fxa">'+(ab?'▾ ':'▸ ')+'</span>':'')+g.lab+(g.det.length?' <span class="sub">'+g.det.length+'</span>':''),` data-fx="${g.k}"`)+g.det.slice().sort((a,b)=>a.d<b.d?-1:1).map(o=>row(o,'fxd',(o.d?dt(o.d)+' · ':'')+esc(o.lab),` data-fd="${g.k}"${ab?'':' hidden'}`)).join('')}).join('');
+ const cv={ap:0,c:{}};T.grupos.filter(g=>g.k==='comp'||g.k==='vend').forEach(g=>Object.entries(g.c).forEach(e=>cv.c[e[0]]=(cv.c[e[0]]||0)+e[1]));
+ const conf=u=>sum(cols.filter(c=>c.k==='Conta'&&!!c.u===u&&T.fim[c.key]!=null&&(T.ini[c.key]!=null||!T.plan)),c=>(T.ini[c.key]||0)+(tot.c[c.key]||0)-T.fim[c.key]);
  const temR=Object.keys(T.res).length>0;
  return `<div class="panel"><div class="ph"><div><h2>Fluxo do mês: contas e classes</h2><div class="sub">Nas colunas Conta, positivo é dinheiro que entrou na conta e negativo é o que saiu. Nas colunas de classe, positivo é dinheiro investido nela e negativo é venda, vencimento ou provento recebido. A Nomad está sempre em dólar; passe o mouse nos valores sublinhados para ver quanto custou em reais. Clique num grupo para ver os lançamentos.${T.est.length?' Sem extrato de '+T.est.join(', ')+': o saldo final dessas contas é estimado.':''}</div></div><label class="sub">Mês <select id="fxM">${ops.map(o=>`<option value="${o[0]}" ${o[0]===fxM?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>
  <div class="tw"><table id="fxT"><thead><tr><th rowspan="2" class="l">Movimento</th><th rowspan="2">Aportes (R$)</th>${cts.map(c=>`<th class="fxg" colspan="${cols.filter(x=>x.c===c).length}">${c}</th>`).join('')}</tr><tr>${cols.map(c=>`<th class="${c.k==='Conta'?'fxc':''}">${c.lab}</th>`).join('')}</tr></thead>
- <tbody>${row({ap:0,c:T.ini},'fxs','Saldo inicial das contas')}${corpo}</tbody><tfoot>${row(tot,'fxs','Total do mês')}${temR?row({ap:0,c:T.res},'fx4','Não explicado pelos lançamentos'):''}${row({ap:0,c:T.fim},'fxs','Saldo final das contas')}</tfoot></table></div>
- ${temR?'<div class="sub">A linha "Não explicado pelos lançamentos" é a diferença entre o saldo final do extrato e o saldo inicial mais tudo que foi lido. Quando ela aparece, falta algum lançamento ou custo nessa conta.</div>':'<div class="sub">Conferência: o saldo final de cada conta bate com o saldo inicial mais os lançamentos.</div>'}</div>`}
+ <tbody>${row({ap:0,c:T.ini},'fxs','Saldo inicial das contas')}${corpo}${row(cv,'fx3 fxb','Saldo de compras e vendas')}</tbody><tfoot>${row(tot,'fxs','Total do mês')}${temR?row({ap:0,c:T.res},'fx4',T.plan?'Não fecha na leitura da planilha':'Não explicado pelos lançamentos'):''}${row({ap:0,c:T.fim},'fxs','Saldo final das contas')}</tfoot></table></div>
+ <div class="sub">Conferência (saldo inicial + total do mês − saldo final, tem que dar zero): contas em reais <b class="${Math.abs(conf(false))<.5?'pos':'neg'}">${num(conf(false),2)}</b> · conta em dólar <b class="${Math.abs(conf(true))<.5?'pos':'neg'}">US$ ${num(conf(true),2)}</b>.${T.plan?' Mês lido da aba Fluxo da planilha: sem data nem nome em cada lançamento.':''}${temR?' <b class="neg">Há valor sem explicação em alguma conta (linha vermelha).</b>':''}</div></div>`}
 
 function historico(){
  const S=[...slice()].reverse(),rs=CL;
@@ -859,7 +861,7 @@ function historico(){
   const ds=lineDs(So,hrL).map(d=>Object.assign(d,{data:z(d.data)}));
   hrB.forEach((b,n)=>{const B=BM[b];let ac=1;const a=So.map((h,i)=>{if(!pre&&i===0)return null;const r=B.r(h.m);if(r==null||ac==null){ac=null;return null}ac*=1+r;return(ac-1)*100}),c=css(B.c||(n?'--fg':'--muted'));ds.push({type:'line',label:B.nome,data:z(a),borderColor:c,backgroundColor:c,borderWidth:1.5,borderDash:B.dash,pointRadius:0,tension:.2})});
   mk('cHr',{data:{labels:labs,datasets:ds},options:o2});$('#hrB').onclick=e=>{const v=e.target.dataset.v;if(v){hrB=hrB.includes(v)?hrB.filter(x=>x!==v):[...hrB,v];store.set('hrB',hrB);keepY()}};$('#hrL').onclick=e=>{const v=e.target.dataset.v;if(v){hrL=hrL.includes(v)?hrL.filter(x=>x!==v):[...hrL,v];store.set('hrL',hrL);keepY()}}}
- if($('#fxM')){$('#fxM').onchange=e=>{fxM=e.target.value;store.set('fxM',fxM);keepY()};$('#fxT').onclick=e=>{const g=e.target.closest('[data-fx]');if(g){const k=g.dataset.fx;fxOpen=fxOpen.includes(k)?fxOpen.filter(x=>x!==k):[...fxOpen,k];keepY()}}}
+ if($('#fxM')){$('#fxM').onchange=e=>{fxM=e.target.value;store.set('fxM',fxM);keepY()};$('#fxT').onclick=e=>{const g=e.target.closest('[data-fx]');if(g){const k=g.dataset.fx,ab=!fxOpen.includes(k);fxOpen=ab?[...fxOpen,k]:fxOpen.filter(x=>x!==k);document.querySelectorAll('#fxT tr[data-fd="'+k+'"]').forEach(r=>r.hidden=!ab);const s=g.querySelector('.fxa');if(s)s.textContent=ab?'▾ ':'▸ '}}}
  $('#pvBox').ontoggle=e=>store.set('pvOpen',e.target.open);
  $('#pvC').onclick=e=>{const v=e.target.dataset.v;if(v){pvC=v;store.set('pvC',v);keepY()}};
  const o=baseOpts(v=>brl(v,0),false);o.scales.y1={position:'right',grid:{display:false},border:{display:false},ticks:{color:css('--muted'),font:{size:11},callback:v=>num(v,1)+'%'}};
@@ -929,11 +931,12 @@ const XCELL={d:e=>dt(e.d),a:(e,m,c)=>`<i class="dot" style="background:var(${c[1
  tipo:e=>`<span class="${e.tipo==='Compra'?'pos':e.tipo==='Venda'?'neg':''}">${e.tipo}</span>`,mov:e=>`<span class="sub">${esc(e.mov||'')}</span>`,inst:e=>esc(e.inst||''),q:e=>e.q!=null?num(e.q,e.q%1?4:0):'',p:(e,m)=>e.p!=null?m+num(e.p):'',v:(e,m)=>e.v!=null?m+num(e.v):'',c:(e,m)=>e.c?m+num(Math.abs(e.c)):'',
  saldo:e=>e.saldo!=null?num(e.saldo,e.saldo%1?4:0):'',pm:(e,m)=>e.pm!=null?m+num(e.pm):'',bloco:e=>e.bloco||'',res:(e,m)=>e.res!=null?m+num(e.res):''};
 // ---------- extrato ----------
-let xLast=null,xOpen=store.get('xOpen',false),xEdit=null,xUndo=null;
+let xLast=null,xOpen=store.get('xOpen',false),xEdit=null,xUndo=null,xDirty=false;
 // depois de lançar, editar ou excluir, a página recarrega para recalcular a carteira e volta no mesmo ponto do Extrato
 try{const k=JSON.parse(sessionStorage.getItem('xKeep')||'null');if(k){sessionStorage.removeItem('xKeep');xLast=k.xLast||null;xOpen=!!k.xOpen;xUndo=k.undo||null;if(k.y)setTimeout(()=>{if(location.hash==='#extrato')scrollTo(0,k.y)},400)}}catch(e){}
 const xSync=()=>{try{sessionStorage.setItem('xKeep',JSON.stringify({xLast,xOpen,undo:xUndo,y:scrollY}))}catch(e){}chain.then(()=>location.reload(),()=>location.reload())};
-const xDesf=()=>{if(!xUndo)return;ST.movs=[...(ST.movs||[]),xUndo];xUndo=null;save();xSync()};
+const xMark=()=>{xDirty=true;renderNotes();extrato()};
+const xDesf=()=>{if(!xUndo)return;ST.movs=[...(ST.movs||[]),xUndo];xUndo=null;save();xMark()};
 document.addEventListener('keydown',e=>{if(location.hash==='#extrato'&&xUndo&&(e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();xDesf()}});
 let MOV=D.mov||null,movErr='',xf={q:'',cls:'',tipo:'',inst:'',de:'',ate:'',ign:false},xN=300;
 const XC={acoes:['Ações','--c-acoes'],fiis:['FIIs','--c-fiis'],ext:['Exterior','--c-ext'],rf:['Renda fixa','--c-rf'],caixa:['Caixa','--c-caixa'],alt:['Alternativos','--c-alt']};
@@ -977,7 +980,7 @@ function extrato(){
  gI('mQ').onchange=gI('mP').onchange=()=>{const q=nV('mQ'),p=nV('mP'),v=nV('mV');if(q>0&&p>=0)gI('mV').value=(q*p).toFixed(2);else if(q>0&&v>0)gI('mP').value=+(v/q).toFixed(6)};
  gI('mV').onchange=()=>{const q=nV('mQ'),v=nV('mV');if(q>0&&v>0)gI('mP').value=+(v/q).toFixed(6)};
  $('#xMore').onclick=()=>{xN+=300;xDraw()};
- $('#xBody').onclick=e=>{const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');if(d){xUndo=(ST.movs||[]).find(m=>m.id===d.dataset.del)||null;ST.movs=(ST.movs||[]).filter(m=>m.id!==d.dataset.del);if(xEdit===d.dataset.del)xEdit=null;save();xSync()}
+ $('#xBody').onclick=e=>{const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');if(d){xUndo=(ST.movs||[]).find(m=>m.id===d.dataset.del)||null;ST.movs=(ST.movs||[]).filter(m=>m.id!==d.dataset.del);if(xEdit===d.dataset.del)xEdit=null;save();xMark()}
   else if(ed){const m=(ST.movs||[]).find(x=>x.id===ed.dataset.ed);if(!m)return;xEdit=m.id;xLast={mD:m.d,mA:m.a,mT:m.tipo,mC:m.cls,mI:m.inst,mM:String(m.usd?1:0),mQ:m.q??'',mP:m.p??'',mV:m.v??'',mK:m.c||''};xOpen=true;store.set('xOpen',true);extrato();scrollTo(0,0)}};
  if($('#xCan'))$('#xCan').onclick=()=>{xEdit=null;xLast=null;extrato()};
  if($('#xUndoB'))$('#xUndoB').onclick=xDesf;
@@ -985,7 +988,7 @@ function extrato(){
   if(!g('mD')||!g('mA').trim()){$('#xMsg').textContent='Preencha a data e o ativo.';return}
   if(tp!=='Provento'&&!(q>0&&p>=0)){$('#xMsg').textContent='Compra e venda precisam de quantidade e preço.';return}
   if(tp==='Provento'&&!(v>0)&&!(q>0&&p>0)){$('#xMsg').textContent='Provento precisa do valor total, ou de quantidade e valor por cota.';return}
-  const nv={id:xEdit||'m'+Date.now(),d:g('mD'),a:g('mA').trim().toUpperCase(),tipo:tp,mov:'Lançamento manual',inst:g('mI'),q:isFinite(q)?q:null,p:isFinite(p)?p:null,v:isFinite(v)?v:(q*p),cls:g('mC'),usd:+g('mM'),c:Math.abs(parseFloat(g('mK'))||0)};ST.movs=xEdit?(ST.movs||[]).map(m=>m.id===xEdit?nv:m):[...(ST.movs||[]),nv];xEdit=null;xUndo=null;xLast=Object.fromEntries(['mD','mA','mT','mC','mI','mM','mQ','mP','mV','mK'].map(k=>[k,g(k)]));xOpen=true;store.set('xOpen',true);save();xSync()};
+  const nv={id:xEdit||'m'+Date.now(),d:g('mD'),a:g('mA').trim().toUpperCase(),tipo:tp,mov:'Lançamento manual',inst:g('mI'),q:isFinite(q)?q:null,p:isFinite(p)?p:null,v:isFinite(v)?v:(q*p),cls:g('mC'),usd:+g('mM'),c:Math.abs(parseFloat(g('mK'))||0)};ST.movs=xEdit?(ST.movs||[]).map(m=>m.id===xEdit?nv:m):[...(ST.movs||[]),nv];xEdit=null;xUndo=null;xLast=Object.fromEntries(['mD','mA','mT','mC','mI','mM','mQ','mP','mV','mK'].map(k=>[k,g(k)]));xOpen=true;store.set('xOpen',true);save();xMark()};
  xDraw();
  const vis=XCOLS.filter(c=>!xHid.includes(c[0])),W=vis.every(c=>xWk[c[0]])?vis.map(c=>xWk[c[0]]):[],xt=$('#xBody').closest('table');resizable(xt,W);
  addEventListener('pointerup',()=>{if(location.hash==='#extrato'&&W.length===vis.length){vis.forEach((c,i)=>xWk[c[0]]=W[i]);store.set('xWk',xWk)}});
@@ -1060,7 +1063,8 @@ function robo(C,u){const d=document.createElement('div');d.id='robo';const n=doc
  const im=document.createElement('label');im.textContent='Importar arquivo';const fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';im.appendChild(fi);
  fi.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=JSON.parse(await f.text());
    if(c.patch){const P=c.patch,msg=[];
-    if(P.cotas||P.rf){const bs=await jdoc('dados/base');let n=0,m=0;if(P.cotas)[...bs.fundosAcoes,...bs.fundosExt].forEach(r=>{const v=P.cotas[r.t];if(typeof v==='number'&&v>0){r.cotas=v;n++}});
+    if(P.pb){const pb=await jdoc('dados/pb');Object.assign(pb,P.pb);await jset('dados/pb',pb);msg.push('saldos de partida das contas')}
+    if(P.cotas||P.rf||P.fluxoHist){const bs=await jdoc('dados/base');let n=0,m=0;if(P.fluxoHist){bs.fluxoHist=P.fluxoHist;msg.push(Object.keys(P.fluxoHist).length+' mês(es) de fluxo da planilha')}if(P.cotas)[...bs.fundosAcoes,...bs.fundosExt].forEach(r=>{const v=P.cotas[r.t];if(typeof v==='number'&&v>0){r.cotas=v;n++}});
      if(P.rf)bs.rf.forEach(r=>{const v=P.rf[r.t];if(v&&v.ir>0){r.ir=v.ir;r.taxaB=v.taxaB;m++}});await jset('dados/base',bs);if(P.cotas)msg.push(n+' fundo(s) com cotas');if(P.rf)msg.push(m+' título(s) com taxa bruta e imposto')}
     if(P.tetos){const es=(await jdoc('estado/carteira'))||{};es.tetos=Object.assign({},P.tetos,es.tetos||{});await jset('estado/carteira',es);try{localStorage.removeItem('ST')}catch(x){}msg.push(Object.keys(P.tetos).length+' anotação(ões) de preço-teto')}
     alert('Gravado: '+(msg.join(', ')||'nada')+'.');location.reload()}
