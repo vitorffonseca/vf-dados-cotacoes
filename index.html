@@ -116,7 +116,7 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 #robo .al{color:var(--neg)}
 #robo label{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;cursor:pointer;color:var(--fg)}#robo input{display:none}
 .cxh{background:color-mix(in srgb,var(--c-caixa) 38%,var(--surface))}.f-y.cxh,.f-r.cxh{background:inherit}.tx{font-weight:700;border-bottom:1px dotted var(--muted);cursor:help}
-#fxT th.fxg{text-align:center;border-left:1px solid var(--line)}#fxT .fxc{border-left:1px solid var(--line)}#fxT tr.fxh{cursor:pointer}#fxT tr.fxh td{font-weight:600}#fxT tr.fxd td{color:var(--muted);font-size:12px}#fxT tr.fxs td{background:var(--surface2);font-weight:600}
+#fxT th.fxg{text-align:center;border-left:1px solid var(--line)}#fxT .fxc{border-left:1px solid var(--line)}#fxT tr.fxh{cursor:pointer}#fxT tr.fxh td{font-weight:600}#fxT tr.fxd td{color:var(--muted);font-size:12px}#fxT tr.fxs td{background:var(--surface2);font-weight:600}#fxT tr.fx1 td{background:color-mix(in srgb,var(--accent) 11%,var(--surface))}#fxT tr.fx2 td{background:color-mix(in srgb,var(--pos) 13%,var(--surface))}#fxT tr.fx3 td{background:color-mix(in srgb,var(--k2) 16%,var(--surface))}#fxT tr.fx4 td{background:color-mix(in srgb,var(--neg) 12%,var(--surface));font-weight:600}#fxT .tx{font-weight:inherit}
 .cotd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;border:1px solid var(--muted);vertical-align:middle}.cotd.on{background:var(--pos);border-color:var(--pos)}
 </style>
 </head>
@@ -476,7 +476,7 @@ function cartD(){let L={};try{L=JSON.parse(localStorage.getItem('ST'))||{}}catch
  const rentA=(a,u)=>a.tipo==='val'?a.val-(a.aplic||0)+(a.juros||0):a.val-((a.q||0)*(a.pm||0)-(a.prov||0))*(a.usd?u:1);
  const novasDe=R=>Object.values(R.A).filter(a=>a.fechD).map(a=>({sec:a.usd?'Exterior - USD':a.cls==='fiis'?'FII - encerrados':'Ações - encerradas',t:a.t,data:a.fechD,qtd:0,pmc:null,vc:null,pmv:null,vv:null,prov:0,rent:a.fech,rentp:null,usd:a.usd?1:0,par:0}));
  const cxRde=(nu,m)=>(nu||[]).filter(n=>n.tipo==='Resgate'&&+n.ap>0).map(n=>{const v=Math.abs(+n.v||0);return{sec:'Renda Fixa - encerradas',t:'CAIXA NUBANK',data:mFim(m),qtd:0,pmc:null,vc:+n.ap,pmv:null,vv:v,prov:0,rent:v-n.ap,rentp:(v-n.ap)/n.ap}});
- const movDe=R=>R.movs.filter(m=>['Compra','Venda','Provento','Cupom','Aplicação'].includes(m.tipo)).map(m=>[m.d,m.a,m.tipo,'Arquivo: '+m.src,m.conta,m.q??null,m.p??null,m.v,m.rf?'rf':(R.A[m.a]||{}).cls||'acoes',m.usd?1:0]);
+ const movDe=R=>R.movs.filter(m=>m.src!=='Manual'&&['Compra','Venda','Provento','Cupom','Aplicação'].includes(m.tipo)).map(m=>[m.d,m.a,m.tipo,'Arquivo: '+m.src,m.conta,m.q??null,m.p??null,m.v,m.rf?'rf':(R.A[m.a]||{}).cls||'acoes',m.usd?1:0]);
  const histDe=(R,src,m,usd)=>{const pv=c=>R.movs.filter(x=>x.tipo==='Provento'&&R.A[x.a]&&R.A[x.a].cls===c).reduce((s,x)=>s+x.v*(x.usd?usd:1),0),sub={},ws=[];
   src.forEach(a=>{if(!(a.val>0))return;const k=a.tipo==='val'&&a.cls==='acoes'?'Fundos':a.sub||'Outros';(sub[a.cls]=sub[a.cls]||{})[k]=(sub[a.cls][k]||0)+a.val;const r=(M[a.t]||{}).risco;if(r)ws.push([a.val,r])});const sw=sum0(ws,x=>x[0]);
   const h={m,pat:R.pat1,corr:R.corr1,aporte:R.aporte,rendAcum:sum0(src.filter(a=>a.val>0),a=>rentA(a,usd)),rendEnc:R.real.tot,usd,usdV:sum0(src.filter(a=>a.usd),a=>a.val)/usd,sub,rk:sw?sum0(ws,x=>x[0]*x[1])/sw:null,rb:sw?[[0,2],[2,3],[3,4],[4,9]].map(b=>sum0(ws.filter(x=>x[1]>=b[0]&&x[1]<b[1]),x=>x[0])/sw):null,div:pv('fiis'),pvA:pv('acoes'),pvE:pv('ext'),vA:sum0(src.filter(a=>a.cls==='acoes'&&a.tipo!=='val'),a=>a.val),vE:sum0(src.filter(a=>a.cls==='ext'&&a.tipo!=='val'),a=>a.val)};
@@ -488,21 +488,23 @@ function cartD(){let L={};try{L=JSON.parse(localStorage.getItem('ST'))||{}}catch
   const rows=CT.map(c=>{const S=S2[c],u=!!S.usd,nv=x=>u?x.nat:x.brl,mv=R.movs.filter(x=>x.conta===c&&x.src!=='Manual'&&!(x.nota||'').startsWith('Liquida no')),s=f=>mv.filter(f).reduce((a,x)=>a+Math.abs(x.v||0),0);
    const ap=sum0(FL.filter(x=>x.para===c&&x.de===F0),nv),rt=-sum0(FL.filter(x=>x.de===c&&x.para===F0),nv),tr=sum0(FL.filter(x=>x.para===c&&x.de!==F0),x=>c==='Nomad'?x.nat:x.brl)-sum0(FL.filter(x=>x.de===c&&x.para!==F0),nv),comp=s(x=>x.tipo==='Compra'||x.tipo==='Aplicação'),vend=s(x=>x.tipo==='Venda'),prov=s(x=>x.tipo==='Provento'||x.tipo==='Cupom');
    return{c,usd:u,ini:S.ini,ap,rt,tr,comp,vend,prov,out:S.fim-S.ini-ap-rt-tr+comp-vend-prov,fim:S.fim}});
-  // matriz única: uma coluna por conta e por classe dentro da conta; cada linha mostra para onde o dinheiro foi
-  const G={},GL=[['ap','Aportes e retiradas'],['tr','Transferências entre contas'],['comp','Compras e aplicações'],['vend','Vendas e vencimentos'],['prov','Proventos e juros'],['out','Custos, impostos e diferenças']];GL.forEach(g=>G[g[0]]={k:g[0],lab:g[1],ap:0,c:{},det:[]});
-  const fxC=c=>S2[c]&&S2[c].usd?usd:1,put=(g,d,lab,ap,pairs)=>{const o={d,lab,ap,c:{}};pairs.forEach(p=>{o.c[p[0]]=(o.c[p[0]]||0)+p[1];G[g].c[p[0]]=(G[g].c[p[0]]||0)+p[1]});G[g].ap+=ap;G[g].det.push(o)};
-  FL.forEach(x=>{const vd=c=>S2[c]&&S2[c].usd?x.nat*usd:x.brl,ok=c=>!!S2[c];
-   if(x.de===F0){if(ok(x.para))put('ap',x.d,'Aporte em '+x.para,x.brl,[[x.para+'|Conta',vd(x.para)]])}
-   else if(x.para===F0){if(ok(x.de))put('ap',x.d,'Retirada de '+x.de,-x.brl,[[x.de+'|Conta',-vd(x.de)]])}
-   else put('tr',x.d,x.de+' para '+x.para,0,[ok(x.de)?[x.de+'|Conta',-vd(x.de)]:null,ok(x.para)?[x.para+'|Conta',vd(x.para)]:null].filter(Boolean))});
-  const clsM=m=>{if(m.rf)return'rf';const a=R.A[m.a]||Object.values(R.A).find(z=>z.tipo==='val'&&pKey(z.t)===pKey(m.a||''));return a?(a.tipo==='val'&&a.cls==='acoes'?'fundos':a.cls):'acoes'};
-  R.movs.filter(x=>!x.noFlow&&!(x.nota||'').startsWith('Liquida no')&&S2[x.conta]).forEach(x=>{const v=Math.abs(x.v||0)*(x.usd?usd:1),k=x.conta+'|'+clsM(x),cc=x.conta+'|Conta',lab=(x.a||'')+(x.src==='Manual'?' (manual)':'');
-   if(x.tipo==='Compra'||x.tipo==='Aplicação')put('comp',x.d,lab,0,[[cc,-v],[k,v]]);else if(x.tipo==='Venda')put('vend',x.d,lab,0,[[cc,v],[k,-v]]);else if(x.tipo==='Provento'||x.tipo==='Cupom')put('prov',x.d,lab,0,[[cc,v],[k,-v]])});
-  const ini={},fim={},est={};CT.forEach(c=>{const S=S2[c],f=fxC(c),k=c+'|Conta',mv=GL.slice(0,5).reduce((t,g)=>t+(G[g[0]].c[k]||0),0);ini[k]=(S.ini||0)*f;
-   if(S.carr){fim[k]=ini[k]+mv;est[c]=1}else{fim[k]=(S.fim||0)*f;const o=fim[k]-ini[k]-mv;if(Math.abs(o)>.005)put('out','',c,0,[[k,o]])}});
-  const KL={Conta:'Conta',acoes:'Ações',fiis:'FIIs',rf:'Renda fixa',ext:'Exterior',caixa:'Caixa',alt:'Alternativos',fundos:'Fundos'},usados=new Set(GL.flatMap(g=>Object.keys(G[g[0]].c))),cols=[];
-  CT.forEach(c=>['Conta','acoes','fiis','rf','ext','alt','fundos','caixa'].forEach(k=>{if(k==='Conta'||usados.has(c+'|'+k))cols.push({c:c==='Caixa Nubank'?'Nubank':c,k,key:c+'|'+k,lab:c==='Caixa Nubank'&&k==='Conta'?'Caixa':KL[k]})}));
-  return{m,fl:FL,contas:[F0,...CT],rows,mat:{cols,grupos:GL.map(g=>G[g[0]]),ini,fim,est:Object.keys(est),usd}}};
+  // matriz única: uma coluna por conta e por classe dentro da conta. Nomad sempre em dólar. Caixa Nubank é classe (não tem saldo de conta).
+  const G={},GL=[['ap','Aportes e retiradas',1],['tr','Transferências entre contas',1],['prov','Proventos e juros',2],['comp','Compras e aplicações',3],['vend','Vendas e vencimentos',3]];GL.forEach(g=>G[g[0]]={k:g[0],lab:g[1],cor:g[2],ap:0,c:{},t:{},det:[]});
+  const NU='Caixa Nubank',isU=c=>!!(S2[c]&&S2[c].usd),kc=c=>c===NU?NU+'|caixa':c+'|Conta';
+  const put=(g,d,lab,ap,pairs,tip)=>{const o={d,lab,ap,c:{},t:{}};pairs.forEach(p=>{o.c[p[0]]=(o.c[p[0]]||0)+p[1];G[g].c[p[0]]=(G[g].c[p[0]]||0)+p[1];if(tip&&p[2]){o.t[p[0]]=tip;const T=G[g].t[p[0]]||(G[g].t[p[0]]={nat:0,brl:0});T.nat+=tip.nat*Math.sign(p[1]);T.brl+=tip.brl*Math.sign(p[1])}});G[g].ap+=ap;G[g].det.push(o)};
+  FL.forEach(x=>{const vd=c=>isU(c)?x.nat:x.brl,ok=c=>!!S2[c],tip=x.usd?{nat:x.nat,brl:x.brl}:null,pr=(c,s)=>[kc(c),s*vd(c),isU(c)];
+   if(x.de===F0){if(ok(x.para))put('ap',x.d,'Aporte em '+x.para,x.brl,[pr(x.para,1)],tip)}
+   else if(x.para===F0){if(ok(x.de))put('ap',x.d,'Retirada de '+x.de,-x.brl,[pr(x.de,-1)],tip)}
+   else put('tr',x.d,x.de+' para '+x.para,0,[ok(x.de)?pr(x.de,-1):null,ok(x.para)?pr(x.para,1):null].filter(Boolean),tip)});
+  const clsM=m=>{if(m.rf)return'rf';const a=R.A[m.a]||Object.values(R.A).find(z=>z.tipo==='val'&&pKey(z.t)===pKey(m.a||''));return a?(a.tipo==='val'&&a.cls==='acoes'?'fundos':a.cls):m.usd?'ext':'acoes'};
+  R.movs.filter(x=>!x.noFlow&&S2[x.conta]&&x.conta!==NU).forEach(x=>{const f=x.usd&&!isU(x.conta)?usd:1,v=Math.abs(x.v||0)*f,k=x.conta+'|'+clsM(x),cc=x.conta+'|Conta',lab=(x.a||'')+(x.src==='Manual'?' (manual)':'');
+   if(x.tipo==='Compra'||x.tipo==='Aplicação')put('comp',x.d,lab,0,[[cc,-v],[k,v]]);else if(x.tipo==='Venda')put('vend',x.d,lab,0,[[cc,v],[k,-v]]);else if(x.tipo==='Provento'||x.tipo==='Cupom')put('prov',x.d,lab,0,[[cc,v],[k,-v]]);
+   else if(x.tipo==='Imposto retido')put('prov',x.d,'Imposto retido'+(x.a?' · '+x.a:''),0,[[cc,(x.v||0)*f],[x.conta+'|ext',-(x.v||0)*f]])});
+  [['BTG','acoes'],['XP','fiis']].forEach(z=>{const k=(R.custos||{})[z[1]];if(k&&S2[z[0]])put('comp','','Corretagem e taxas na '+z[0],0,[[z[0]+'|Conta',-k],[z[0]+'|'+z[1],k]])});
+  const ini={},fim={},res={},est=[];CT.filter(c=>c!==NU).forEach(c=>{const S=S2[c],k=c+'|Conta',mv=GL.reduce((t,g)=>t+(G[g[0]].c[k]||0),0);ini[k]=S.ini||0;if(S.carr){fim[k]=ini[k]+mv;est.push(c)}else{fim[k]=S.fim||0;const o=fim[k]-ini[k]-mv;if(Math.abs(o)>.5)res[k]=o}});
+  const KL={Conta:'Conta',acoes:'Ações',fiis:'FIIs',rf:'Renda fixa',ext:'Exterior',caixa:'Caixa',alt:'Alternativos',fundos:'Fundos e prev.'},usados=new Set(GL.flatMap(g=>Object.keys(G[g[0]].c))),cols=[];
+  [[NU,'Nubank',['caixa']],['XP','XP',['Conta','rf','fiis','fundos']],['BTG','BTG',['Conta','acoes','fundos']],['Nomad','Nomad (US$)',['Conta','ext']],['Daycoval','Daycoval',['Conta','rf']]].forEach(z=>[...z[2],...['acoes','fiis','rf','ext','alt','fundos'].filter(k=>!z[2].includes(k)&&usados.has(z[0]+'|'+k))].forEach(k=>cols.push({c:z[1],k,key:z[0]+'|'+k,lab:KL[k],u:z[0]==='Nomad'})));
+  return{m,fl:FL,contas:[F0,...CT],rows,mat:{cols,grupos:GL.map(g=>G[g[0]]),ini,fim,res,est,usd}}};
  FE.forEach(f=>{const Pk=Object.assign({},P,f.m==='2026-10'&&!f.px?{px:PB.px,usd10:PB.usd10}:{px:f.px||{},usd10:f.usd||P.usd9});
   R=pFech(Pk,Object.assign({},f.files,{man:pManF(L.movs,f.m)}),f.man||{});usd=Pk.usd10;hist.push(histDe(R,mkSrc(R),f.m,usd));encN.push(...novasDe(R),...cxRde((f.man||{}).nu,f.m));movX.push(...movDe(R));fluxos[f.m]=fluxoDe(R,f.m,usd);lastM=f.m;P=nextPB(Pk,R)});
  // mês aberto
@@ -825,14 +827,16 @@ function heat(v){if(v==null)return'–';const a=Math.min(Math.abs(v)/.06,1)*.32+
 let fxM=store.get('fxM',''),fxOpen=[];
 function fluxoMx(){const ks=Object.keys(D.fluxos||{}).sort(),ops=ks.map(k=>[k,mes(k)]);if(D.fluxoRasc)ops.push(['r',mes(D.mAb)+' (mês aberto)']);if(!ops.length)return'';
  if(!ops.some(o=>o[0]===fxM))fxM=ops[ops.length-1][0];const X=fxM==='r'?D.fluxoRasc:D.fluxos[fxM],T=X.mat,cols=T.cols,cts=[...new Set(cols.map(c=>c.c))];
- const n0=v=>Math.abs(v||0)<.005?'<span class="sub">–</span>':`<span class="${v<0?'neg':''}">${num(v,0)}</span>`,dif=o=>sum(Object.values(o.c),x=>x)-o.ap;
- const row=(o,cl,lab,at,semD)=>`<tr class="${cl}"${at||''}><td class="l">${lab}</td><td>${n0(o.ap)}</td>${cols.map(c=>`<td class="${c.k==='Conta'?'fxc':''}">${n0(o.c[c.key])}</td>`).join('')}<td>${semD?'':n0(dif(o))}</td></tr>`;
+ const tipo=(t)=>t&&Math.abs(t.nat)>.005?` title="US$ ${num(Math.abs(t.nat),2)} por ${brl(Math.abs(t.brl))} (dólar a R$ ${num(Math.abs(t.brl/t.nat),4)})"`:'';
+ const n0=(v,u,t)=>Math.abs(v||0)<.005?'<span class="sub">–</span>':`<span class="${v<0?'neg':''}${t?' tx':''}"${tipo(t)}>${num(v,u?2:0)}</span>`;
+ const row=(o,cl,lab,at)=>`<tr class="${cl}"${at||''}><td class="l">${lab}</td><td>${n0(o.ap)}</td>${cols.map(c=>`<td class="${c.k==='Conta'?'fxc':''}">${n0(o.c[c.key],c.u,(o.t||{})[c.key])}</td>`).join('')}</tr>`;
  const tot={ap:0,c:{}};T.grupos.forEach(g=>{tot.ap+=g.ap;Object.entries(g.c).forEach(e=>tot.c[e[0]]=(tot.c[e[0]]||0)+e[1])});
- const corpo=T.grupos.filter(g=>g.det.length).map(g=>{const ab=fxOpen.includes(g.k);return row(g,'fxh',(ab?'▾ ':'▸ ')+g.lab+' <span class="sub">'+g.det.length+'</span>',` data-fx="${g.k}"`)+(ab?g.det.slice().sort((a,b)=>a.d<b.d?-1:1).map(o=>row(o,'fxd',(o.d?dt(o.d)+' · ':'')+esc(o.lab))).join(''):'')}).join('');
- return `<div class="panel"><div class="ph"><div><h2>Fluxo do mês: contas e classes</h2><div class="sub">Nas colunas Conta, positivo é dinheiro que entrou na conta e negativo é o que saiu. Nas colunas de classe, positivo é dinheiro investido nela e negativo é venda, vencimento ou provento recebido. Clique num grupo para ver os lançamentos. ${cts.includes('Nomad')?'A Nomad está convertida pelo dólar do mês (R$ '+num(T.usd,4)+'). ':''}Diferença é o que a linha não fecha: em aportes e transferências é câmbio; na última linha são custos, impostos e rendimento da conta.${T.est.length?' Sem extrato de '+T.est.join(', ')+': o saldo final dessas contas é estimado.':''}</div></div><label class="sub">Mês <select id="fxM">${ops.map(o=>`<option value="${o[0]}" ${o[0]===fxM?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>
- <div class="tw"><table id="fxT"><thead><tr><th rowspan="2" class="l">Movimento</th><th rowspan="2">Aportes</th>${cts.map(c=>`<th class="fxg" colspan="${cols.filter(x=>x.c===c).length}">${c}</th>`).join('')}<th rowspan="2">Diferença</th></tr><tr>${cols.map(c=>`<th class="${c.k==='Conta'?'fxc':''}">${c.lab}</th>`).join('')}</tr></thead>
- <tbody>${row({ap:0,c:T.ini},'fxs','Saldo inicial','',1)}${corpo}</tbody><tfoot>${row(tot,'fxs','Total do mês')}${row({ap:0,c:T.fim},'fxs','Saldo final','',1)}</tfoot></table></div>
- <div class="sub">Conferência (o ideal é zero): <b class="${Math.abs(dif(tot))<1?'pos':''}">${num(dif(tot),2)}</b>. É a soma da coluna Diferença.</div></div>`}
+ const corpo=T.grupos.map(g=>{const ab=fxOpen.includes(g.k);return row(g,'fxh fx'+g.cor,(g.det.length?(ab?'▾ ':'▸ '):'')+g.lab+(g.det.length?' <span class="sub">'+g.det.length+'</span>':''),` data-fx="${g.k}"`)+(ab?g.det.slice().sort((a,b)=>a.d<b.d?-1:1).map(o=>row(o,'fxd',(o.d?dt(o.d)+' · ':'')+esc(o.lab))).join(''):'')}).join('');
+ const temR=Object.keys(T.res).length>0;
+ return `<div class="panel"><div class="ph"><div><h2>Fluxo do mês: contas e classes</h2><div class="sub">Nas colunas Conta, positivo é dinheiro que entrou na conta e negativo é o que saiu. Nas colunas de classe, positivo é dinheiro investido nela e negativo é venda, vencimento ou provento recebido. A Nomad está sempre em dólar; passe o mouse nos valores sublinhados para ver quanto custou em reais. Clique num grupo para ver os lançamentos.${T.est.length?' Sem extrato de '+T.est.join(', ')+': o saldo final dessas contas é estimado.':''}</div></div><label class="sub">Mês <select id="fxM">${ops.map(o=>`<option value="${o[0]}" ${o[0]===fxM?'selected':''}>${o[1]}</option>`).join('')}</select></label></div>
+ <div class="tw"><table id="fxT"><thead><tr><th rowspan="2" class="l">Movimento</th><th rowspan="2">Aportes (R$)</th>${cts.map(c=>`<th class="fxg" colspan="${cols.filter(x=>x.c===c).length}">${c}</th>`).join('')}</tr><tr>${cols.map(c=>`<th class="${c.k==='Conta'?'fxc':''}">${c.lab}</th>`).join('')}</tr></thead>
+ <tbody>${row({ap:0,c:T.ini},'fxs','Saldo inicial das contas')}${corpo}</tbody><tfoot>${row(tot,'fxs','Total do mês')}${temR?row({ap:0,c:T.res},'fx4','Não explicado pelos lançamentos'):''}${row({ap:0,c:T.fim},'fxs','Saldo final das contas')}</tfoot></table></div>
+ ${temR?'<div class="sub">A linha "Não explicado pelos lançamentos" é a diferença entre o saldo final do extrato e o saldo inicial mais tudo que foi lido. Quando ela aparece, falta algum lançamento ou custo nessa conta.</div>':'<div class="sub">Conferência: o saldo final de cada conta bate com o saldo inicial mais os lançamentos.</div>'}</div>`}
 
 function historico(){
  const S=[...slice()].reverse(),rs=CL;
@@ -925,7 +929,12 @@ const XCELL={d:e=>dt(e.d),a:(e,m,c)=>`<i class="dot" style="background:var(${c[1
  tipo:e=>`<span class="${e.tipo==='Compra'?'pos':e.tipo==='Venda'?'neg':''}">${e.tipo}</span>`,mov:e=>`<span class="sub">${esc(e.mov||'')}</span>`,inst:e=>esc(e.inst||''),q:e=>e.q!=null?num(e.q,e.q%1?4:0):'',p:(e,m)=>e.p!=null?m+num(e.p):'',v:(e,m)=>e.v!=null?m+num(e.v):'',c:(e,m)=>e.c?m+num(Math.abs(e.c)):'',
  saldo:e=>e.saldo!=null?num(e.saldo,e.saldo%1?4:0):'',pm:(e,m)=>e.pm!=null?m+num(e.pm):'',bloco:e=>e.bloco||'',res:(e,m)=>e.res!=null?m+num(e.res):''};
 // ---------- extrato ----------
-let xLast=null,xOpen=store.get('xOpen',false),xEdit=null,xDirty=false;
+let xLast=null,xOpen=store.get('xOpen',false),xEdit=null,xUndo=null;
+// depois de lançar, editar ou excluir, a página recarrega para recalcular a carteira e volta no mesmo ponto do Extrato
+try{const k=JSON.parse(sessionStorage.getItem('xKeep')||'null');if(k){sessionStorage.removeItem('xKeep');xLast=k.xLast||null;xOpen=!!k.xOpen;xUndo=k.undo||null;if(k.y)setTimeout(()=>{if(location.hash==='#extrato')scrollTo(0,k.y)},400)}}catch(e){}
+const xSync=()=>{try{sessionStorage.setItem('xKeep',JSON.stringify({xLast,xOpen,undo:xUndo,y:scrollY}))}catch(e){}chain.then(()=>location.reload(),()=>location.reload())};
+const xDesf=()=>{if(!xUndo)return;ST.movs=[...(ST.movs||[]),xUndo];xUndo=null;save();xSync()};
+document.addEventListener('keydown',e=>{if(location.hash==='#extrato'&&xUndo&&(e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();xDesf()}});
 let MOV=D.mov||null,movErr='',xf={q:'',cls:'',tipo:'',inst:'',de:'',ate:'',ign:false},xN=300;
 const XC={acoes:['Ações','--c-acoes'],fiis:['FIIs','--c-fiis'],ext:['Exterior','--c-ext'],rf:['Renda fixa','--c-rf'],caixa:['Caixa','--c-caixa'],alt:['Alternativos','--c-alt']};
 function movAll(){ // extrato importado + lançamentos manuais, com saldo, PM, bloco e resultado recalculados
@@ -951,7 +960,7 @@ function extrato(){
   <div id="xForm" class="xform"><label>Data<input id="mD" type="date"></label><label>Ativo<input id="mA" placeholder="comece a digitar" list="mAL" autocomplete="off"><datalist id="mAL">${[...new Set((MOV||[]).filter(r=>r[2]!=='Ignorar').map(r=>r[1]))].sort().map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist></label><label>Tipo<select id="mT"><option>Compra</option><option>Venda</option><option>Provento</option></select></label>
   <label>Classe<select id="mC">${Object.entries(XC).map(x=>op(x[0],x[1][0],'acoes')).join('')}</select></label><label>Corretora<select id="mI">${['XP','BTG','Nomad','Daycoval','Nubank','Clear','E-Trade'].map(x=>op(x,x,'')).join('')}</select></label>
   <label>Moeda<select id="mM"><option value="0">R$</option><option value="1">US$</option></select></label><label>Quantidade<input id="mQ" type="number" step="any"></label><label>Preço unitário<input id="mP" type="number" step="any" placeholder="ou deixe vazio"></label><label>Valor total<input id="mV" type="number" step="any" placeholder="calculado"></label><label>Custos (corretagem, taxas)<input id="mK" type="number" step="any" placeholder="opcional"></label>
-  <button class="btn" type="button" id="xAdd">${xEdit?'Salvar alteração':'Lançar'}</button>${xEdit?'<button class="btn" type="button" id="xCan">Cancelar edição</button>':''}${xDirty?'<button class="btn" type="button" id="xApl" style="border-color:var(--accent)">Atualizar as outras abas</button>':''}</div><div class="sub" id="xMsg">Ao escolher a classe, a corretora e a moeda já vêm preenchidas. Com quantidade e preço, o total é calculado; com quantidade e total, o preço é calculado. Custos entram no resultado: na venda diminuem o ganho, na compra aumentam o preço médio. O lançamento entra no extrato com a etiqueta "manual" e tem um botão para excluir. Fica salva no banco de dados da página.</div></details>
+  <button class="btn" type="button" id="xAdd">${xEdit?'Salvar alteração':'Lançar'}</button>${xEdit?'<button class="btn" type="button" id="xCan">Cancelar edição</button>':''}${xUndo?'<button class="btn" type="button" id="xUndoB">Desfazer exclusão de '+esc(xUndo.a)+' (Ctrl+Z)</button>':''}</div><div class="sub" id="xMsg">Ao escolher a classe, a corretora e a moeda já vêm preenchidas. Com quantidade e preço, o total é calculado; com quantidade e total, o preço é calculado. Custos entram no resultado: na venda diminuem o ganho, na compra aumentam o preço médio. O lançamento entra no extrato com a etiqueta "manual" e tem um botão para excluir. Fica salva no banco de dados da página.</div></details>
  <div class="panel"><div class="ph"><div><h2>Extrato de movimentações</h2><div class="sub" id="xSum"></div><div class="sub">Arraste a borda direita do título de uma coluna para mudar a largura.</div></div></div>
  <div class="fbar"><input id="xQ" placeholder="Buscar ativo" value="${esc(xf.q)}" style="width:150px"><select id="xC" aria-label="Classe">${op('','Todas as classes',xf.cls)}${Object.entries(XC).map(x=>op(x[0],x[1][0],xf.cls)).join('')}</select>
   <select id="xT" aria-label="Tipo">${op('','Todos os tipos',xf.tipo)}${['Compra','Venda','Provento','Ignorar'].map(x=>op(x,x,xf.tipo)).join('')}</select><select id="xI" aria-label="Corretora">${op('','Todas as corretoras',xf.inst)}${insts.map(x=>op(x,x,xf.inst)).join('')}</select>
@@ -968,15 +977,15 @@ function extrato(){
  gI('mQ').onchange=gI('mP').onchange=()=>{const q=nV('mQ'),p=nV('mP'),v=nV('mV');if(q>0&&p>=0)gI('mV').value=(q*p).toFixed(2);else if(q>0&&v>0)gI('mP').value=+(v/q).toFixed(6)};
  gI('mV').onchange=()=>{const q=nV('mQ'),v=nV('mV');if(q>0&&v>0)gI('mP').value=+(v/q).toFixed(6)};
  $('#xMore').onclick=()=>{xN+=300;xDraw()};
- $('#xBody').onclick=e=>{const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');if(d){ST.movs=(ST.movs||[]).filter(m=>m.id!==d.dataset.del);if(xEdit===d.dataset.del)xEdit=null;xDirty=true;save();extrato()}
+ $('#xBody').onclick=e=>{const d=e.target.closest('[data-del]'),ed=e.target.closest('[data-ed]');if(d){xUndo=(ST.movs||[]).find(m=>m.id===d.dataset.del)||null;ST.movs=(ST.movs||[]).filter(m=>m.id!==d.dataset.del);if(xEdit===d.dataset.del)xEdit=null;save();xSync()}
   else if(ed){const m=(ST.movs||[]).find(x=>x.id===ed.dataset.ed);if(!m)return;xEdit=m.id;xLast={mD:m.d,mA:m.a,mT:m.tipo,mC:m.cls,mI:m.inst,mM:String(m.usd?1:0),mQ:m.q??'',mP:m.p??'',mV:m.v??'',mK:m.c||''};xOpen=true;store.set('xOpen',true);extrato();scrollTo(0,0)}};
  if($('#xCan'))$('#xCan').onclick=()=>{xEdit=null;xLast=null;extrato()};
- if($('#xApl'))$('#xApl').onclick=()=>{chain.then(()=>location.reload(),()=>location.reload())};
+ if($('#xUndoB'))$('#xUndoB').onclick=xDesf;
  $('#xAdd').onclick=()=>{const g=id=>$('#'+id).value,q=parseFloat(g('mQ')),p=parseFloat(g('mP')),v=parseFloat(g('mV')),tp=g('mT');
   if(!g('mD')||!g('mA').trim()){$('#xMsg').textContent='Preencha a data e o ativo.';return}
   if(tp!=='Provento'&&!(q>0&&p>=0)){$('#xMsg').textContent='Compra e venda precisam de quantidade e preço.';return}
   if(tp==='Provento'&&!(v>0)&&!(q>0&&p>0)){$('#xMsg').textContent='Provento precisa do valor total, ou de quantidade e valor por cota.';return}
-  const nv={id:xEdit||'m'+Date.now(),d:g('mD'),a:g('mA').trim().toUpperCase(),tipo:tp,mov:'Lançamento manual',inst:g('mI'),q:isFinite(q)?q:null,p:isFinite(p)?p:null,v:isFinite(v)?v:(q*p),cls:g('mC'),usd:+g('mM'),c:Math.abs(parseFloat(g('mK'))||0)};ST.movs=xEdit?(ST.movs||[]).map(m=>m.id===xEdit?nv:m):[...(ST.movs||[]),nv];xEdit=null;xDirty=true;xLast=Object.fromEntries(['mD','mA','mT','mC','mI','mM','mQ','mP','mV','mK'].map(k=>[k,g(k)]));xOpen=true;store.set('xOpen',true);save();extrato()};
+  const nv={id:xEdit||'m'+Date.now(),d:g('mD'),a:g('mA').trim().toUpperCase(),tipo:tp,mov:'Lançamento manual',inst:g('mI'),q:isFinite(q)?q:null,p:isFinite(p)?p:null,v:isFinite(v)?v:(q*p),cls:g('mC'),usd:+g('mM'),c:Math.abs(parseFloat(g('mK'))||0)};ST.movs=xEdit?(ST.movs||[]).map(m=>m.id===xEdit?nv:m):[...(ST.movs||[]),nv];xEdit=null;xUndo=null;xLast=Object.fromEntries(['mD','mA','mT','mC','mI','mM','mQ','mP','mV','mK'].map(k=>[k,g(k)]));xOpen=true;store.set('xOpen',true);save();xSync()};
  xDraw();
  const vis=XCOLS.filter(c=>!xHid.includes(c[0])),W=vis.every(c=>xWk[c[0]])?vis.map(c=>xWk[c[0]]):[],xt=$('#xBody').closest('table');resizable(xt,W);
  addEventListener('pointerup',()=>{if(location.hash==='#extrato'&&W.length===vis.length){vis.forEach((c,i)=>xWk[c[0]]=W[i]);store.set('xWk',xWk)}});
