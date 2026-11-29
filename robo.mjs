@@ -14,7 +14,7 @@ const FUNDOS = {
   '17.400.251/0001-66': 'Organon FIC FIA',
   '41.035.989/0001-56': 'Real Investor 100 XP Seg Advisory FIC Ações',
   '45.756.473/0001-51': 'XP Balanceado FGTS Carteira Livre',
-  '47.086.209/0001-83': 'WHG Long Biased XP Seg Prev'
+  '63.986.683/0001-18': 'WHG Long Biased IX FIC FIA'
 };
 const erros = [], alertas = [];
 
@@ -151,6 +151,31 @@ async function main() {
     if (Object.keys(iM).length > 12) out.ibovM = iM; else erros.push('histórico do Ibovespa veio curto ou vazio');
     if (Object.keys(fM).length > 12) out.ifixM = fM; else erros.push('histórico do IFIX veio curto ou vazio');
   } catch (e) { erros.push('aba Hist: ' + e.message); }
+
+  // 4d. Tesouro Direto: preço e taxa do dia, e histórico de taxas desde 2023 (Tesouro Transparente), uma vez por dia
+  if (out.tesouroDia !== hoje || process.env.FORCAR_FUNDOS) {
+    try {
+      const TES = [['Tesouro IPCA+', '15/05/2029'], ['Tesouro IPCA+', '15/05/2035'], ['Tesouro IPCA+', '15/05/2040']];
+      execSync('curl -sfL --max-time 240 -o /tmp/td.csv "https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download/precotaxatesourodireto.csv"');
+      const cab = execSync('head -1 /tmp/td.csv').toString().replace(/^\uFEFF/, '').trim().split(';').map(x => x.trim().toLowerCase().replace(/\s+/g, ' '));
+      const ix = n => cab.indexOf(n), iT = ix('tipo titulo'), iV = ix('data vencimento'), iB = ix('data base'), iTC = ix('taxa compra manha'), iTV = ix('taxa venda manha'), iPC = ix('pu compra manha'), iPV = ix('pu venda manha');
+      if ([iT, iV, iB, iTC, iPV].some(i => i < 0)) throw new Error('colunas inesperadas: ' + cab.join(','));
+      const T = {};
+      for (const [tp, vc] of TES) {
+        const txt = execSync(`grep -F '${tp};${vc};' /tmp/td.csv || true`, { maxBuffer: 5e7 }).toString(), nome = tp + ' ' + vc.slice(6), h = {}; let at = null;
+        for (const l of txt.split('\n')) {
+          const c = l.split(';'); if (c[iT] !== tp || c[iV] !== vc) continue;
+          const d = iso(c[iB]), tc = numBR(c[iTC]), pv = numBR(c[iPV]);
+          if (d >= '2023-01-01') h[d] = [tc, numBR(c[iPC])];
+          if (pv > 0 && (!at || d > at.d)) at = { d, puV: pv, puC: numBR(c[iPC]), taxaC: tc, taxaV: numBR(c[iTV]) };
+        }
+        if (at) T[nome] = { venc: iso(vc), atual: at, hist: h }; else erros.push('Tesouro sem dados: ' + nome);
+      }
+      await mkdir('dados', { recursive: true });
+      await writeFile('dados/tesouro.json', JSON.stringify({ atualizado: new Date().toISOString(), titulos: T }));
+      out.tesouro = Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v.atual])); out.tesouroDia = hoje;
+    } catch (e) { erros.push('Tesouro: ' + String(e.message).slice(0, 200)); }
+  }
 
   // 5. Banco Central
   try { const a = await sgs(1, 10); a.forEach(x => { out.usdDia[iso(x.data)] = +x.valor; }); const u = a[a.length - 1]; out.usd = { p: +u.valor, d: iso(u.data) }; } catch (e) { erros.push('dólar: ' + e.message); }
