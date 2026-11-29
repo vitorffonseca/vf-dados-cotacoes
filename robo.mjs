@@ -157,6 +157,12 @@ async function main() {
   try { (await sgs(4391, 12)).forEach(x => { out.cdi[iso(x.data).slice(0, 7)] = +x.valor; }); } catch (e) { erros.push('CDI: ' + e.message); }
   try { (await sgs(433, 12)).forEach(x => { out.ipca[iso(x.data).slice(0, 7)] = +x.valor; }); } catch (e) { erros.push('IPCA: ' + e.message); }
 
+  // 6. Fechamento de cada mês: a última rodada do mês fica guardada para fechar a carteira depois
+  out.fechM = out.fechM || {};
+  const ymF = dia.slice(0, 7), um = (out.usdMercado && out.usdMercado.p > 1 ? out.usdMercado.p : 0) || (out.usd && out.usd.p) || null;
+  out.fechM[ymF] = { dia, usd: um, ptax: out.usd ? out.usd.p : null, b3: Object.fromEntries(Object.entries(out.b3).filter(([, v]) => v && v.p > 0 && !v.velho).map(([k, v]) => [k, v.p])), ext: Object.fromEntries(Object.entries(out.ext).filter(([, v]) => v && v.p > 0 && !v.velho).map(([k, v]) => [k, v.p])) };
+  Object.keys(out.fechM).sort().slice(0, -6).forEach(k => delete out.fechM[k]);   // guarda os 6 últimos meses
+
   out.dia = dia; out.atualizado = new Date().toISOString(); out.erros = erros; out.alertas = alertas;
   await mkdir('dados', { recursive: true });
   await writeFile(ARQ, JSON.stringify(out, null, 1));
