@@ -454,10 +454,9 @@
   "p": 5.543,
   "d": "2026-11-27"
  },
- "atualizado": "2026-11-29T21:59:00.222Z",
+ "atualizado": "2026-11-29T22:05:09.405Z",
  "erros": [
-  "Tesouro: Command failed: curl -sfL --max-time 240 -o /tmp/td.csv \"https://www.tesourotransparente.gov.br/ckan/dataset/df56aa42-484a-4a59-8184-7676580c81e3/resource/796d2059-14e9-44e3-80c9-2d9e30b405c1/download",
-  "IPCA: HTTP 304 "
+  "Tesouro: download falhou (curl 35): curl: (35) Recv failure: Connection reset by peer"
  ],
  "ext": {
   "IBIT": {
