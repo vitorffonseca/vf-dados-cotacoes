@@ -1,7 +1,7 @@
 name: Atualizar cotações
 on:
   schedule:
-    - cron: '30 14-21 * * 1-5'   # dias úteis, de hora em hora, das 11h30 às 18h30 de Brasília
+    - cron: '30 14-21,23 * * 1-5'   # dias úteis: de hora em hora das 11h30 às 18h30 e uma rodada às 20h30 (fechamento do exterior), horário de Brasília
   workflow_dispatch:           # permite rodar na mão pelo botão "Run workflow"
 permissions:
   contents: write
@@ -23,3 +23,4 @@ jobs:
           git add dados/cotacoes.json
           git diff --cached --quiet || git commit -m "Cotações $(date -u +%F)"
           git push
+
