@@ -454,10 +454,8 @@
   "p": 5.543,
   "d": "2026-11-27"
  },
- "atualizado": "2026-11-29T22:05:09.405Z",
- "erros": [
-  "Tesouro: download falhou (curl 35): curl: (35) Recv failure: Connection reset by peer"
- ],
+ "atualizado": "2026-11-29T22:15:40.474Z",
+ "erros": [],
  "ext": {
   "IBIT": {
    "p": 33.86,
