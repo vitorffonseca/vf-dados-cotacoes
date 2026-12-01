@@ -1,8 +1,6 @@
 name: Atualizar cotações
 on:
-  schedule:
-    - cron: '17 14-21,23 * * 1-5'   # dias úteis: de hora em hora das 11h17 às 18h17 e uma rodada às 20h17 (fechamento do exterior), horário de Brasília
-  workflow_dispatch:           # permite rodar na mão pelo botão "Run workflow"
+  workflow_dispatch:           # disparado pela planilha Google (gatilho de hora em hora) ou pelo botão "Run workflow"
 permissions:
   contents: write
 jobs:
