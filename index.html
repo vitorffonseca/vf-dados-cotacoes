@@ -271,14 +271,14 @@ function parseXPConta(rows){const movs=[],cx=[],cod={};let fut=false,ini=null,fi
   else movs.push({d:dt,conta:'XP',tipo:'Conferência',a:lan,v,src:'XP conta',nota:'Já vem da B3'})});
  return{movs,cx,saldo:{XP:{ini,fim}},cod}}
 // XP: posição detalhada. Fonte do valor de renda fixa, Tesouro, fundos e previdência da XP.
-function parseXPPos(rows){const pos=[];let sec='';rows.forEach(r=>{if(!r)return;const a=pTxt(r[0]);if(!a)return;
-  if(/^Fundos de Investimentos/.test(a)){sec='fundo';return}if(/^Tesouro Direto/.test(a)){sec='td';return}if(/^Renda Fixa/.test(a)){sec='rf';return}if(/^Posi[çc][ãa]o de Fundos Imobili/.test(a)){sec='fii';return}if(/^Previd[êe]ncia/.test(a)){sec='prev';return}
+function parseXPPos(rows){const pos=[];let sec='',fim=false,aviso='';const cab=rows.slice(0,3).map(r=>(r||[]).map(pTxt).join(' ')).join(' '),mh=cab.match(/Posi[çc][ãa]o Hist[óo]rica:\s*(\d{2}\/\d{2}\/\d{4})/),md=cab.match(/\|\s*(\d{2}\/\d{2}\/\d{4}),/);if(!mh&&md)aviso='posição do dia '+md[1]+', não é a histórica do fechamento';if(rows.some(r=>r&&/^Saldo na taxa de compra/i.test(pTxt(r[1]))))aviso+=(aviso?'; ':'')+'renda fixa pela taxa de compra, não a mercado';rows.forEach(r=>{if(!r||fim)return;const a=pTxt(r[0]);if(!a)return;if(/^Dividendos, proventos/i.test(a)){fim=true;return}
+  if(/^Fundos de Investimentos/.test(a)){sec='fundo';return}if(/^Tesouro Direto/.test(a)){sec='td';return}if(/^Renda Fixa/.test(a)){sec='rf';return}if(/^(Posi[çc][ãa]o de )?Fundos Imobili/.test(a)){sec='fii';return}if(/^Previd[êe]ncia/.test(a)){sec='prev';return}
   if(/^[\d,.]+% \|/.test(a)||!sec)return;const n=i=>pNum(r[i]);
   if(sec==='rf'&&n(1)!=null)pos.push({conta:'XP',tipo:'rf',nome:a,valor:n(1),aplic:n(3),taxa:pTxt(r[5]),dapl:pIso(r[6]),venc:pIso(r[7])});
   else if(sec==='td'&&n(1)!=null)pos.push({conta:'XP',tipo:'td',nome:a,valor:n(1),q:n(4),venc:pIso(r[6])});
   else if(sec==='fii'&&n(2)!=null)pos.push({conta:'XP',tipo:'fii',nome:a,valor:n(2),preco:n(5),q:n(6)});
   else if(sec==='fundo'&&n(3)!=null)pos.push({conta:'XP',tipo:'fundo',nome:a,valor:n(3),aplic:n(5)});
-  else if(sec==='prev'&&n(3)!=null)pos.push({conta:'XP',tipo:'prev',nome:a,valor:n(3),aplic:n(6)})});return{pos}}
+  else if(sec==='prev'&&n(3)!=null)pos.push({conta:'XP',tipo:'prev',nome:a,valor:n(3),aplic:n(6)})});return{pos,aviso}}
 // BTG: extrato da conta investimento (várias abas).
 function parseBTG(sh){const pos=[],movs=[],cx=[];let ini=null,fim=null;
  const F=sh['Fundos']||[];for(let i=0;i<F.length;i++){const t=pTxt((F[i]||[])[1]);if(/^Detalhamento/.test(t))break;const m=t.match(/^(.+?) - Classe CNPJ: ([\d./-]+)/);if(m&&F[i+1]){const r=F[i+1];pos.push({conta:'BTG',tipo:'fundo',nome:m[1].trim(),cnpj:m[2],q:pNum(r[3]),preco:pNum(r[4]),valor:pNum(r[5]),ref:pIso(r[1])})}}
@@ -370,7 +370,7 @@ async function pilLoad(files){const msg=[];for(const f of files){try{const buf=a
    if(/\.pdf$/i.test(f.name)){if(!window.pdfjsLib)throw new Error('leitor de PDF não carregou');const pdf=await pdfjsLib.getDocument({data:buf}).promise;let tx='';for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();tx+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}
     const r=parseNomad(tx);if(!r.movs.length&&!r.pos.length)throw new Error('não achei movimentos nem carteira no PDF');PF.nm=Object.assign(r,{nome:f.name})}
    else{if(!window.XLSX)throw new Error('leitor de Excel não carregou');const wb=XLSX.read(buf,{cellDates:true}),sj=ws=>{const r=XLSX.utils.decode_range(ws['!ref']||'A1');r.s.c=0;r.s.r=0;return XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,range:r})},nm=wb.SheetNames,r0=sj(wb.Sheets[nm[0]]);
-    if(nm.includes('Sua carteira'))PF.xpp=Object.assign(parseXPPos(sj(wb.Sheets['Sua carteira'])),{nome:f.name});
+    if(nm.includes('Sua carteira')){const rx=parseXPPos(sj(wb.Sheets['Sua carteira']));PF.xpp=Object.assign(rx,{nome:f.name+(rx.aviso?' · ATENÇÃO: '+rx.aviso:'')})}
     else if(nm.includes('Conta Corrente')&&nm.includes('Renda Variavel'))PF.btg=Object.assign(parseBTG(Object.fromEntries(nm.map(n=>[n,sj(wb.Sheets[n])]))),{nome:f.name});
     else if(pTxt((r0[0]||[])[0])==='Entrada/Saída')PF.b3=Object.assign(parseB3(r0),{nome:f.name});
     else if(r0.some(r=>(r||[]).some(c=>/Extrato da conta/i.test(pTxt(c)))))PF.xpc=Object.assign(parseXPConta(r0),{nome:f.name});
@@ -1139,7 +1139,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='30/11 23:34';
+ let t='Cotações: sem dados do robô.';const VER='01/12 12:00';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
