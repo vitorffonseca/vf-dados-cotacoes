@@ -762,7 +762,7 @@ function visao(){
  const gk=h=>apG==='y'?h.m.slice(0,4):apG==='s'?'S'+(h.m.slice(5)<7?1:2)+'/'+h.m.slice(2,4):apG==='q'?'T'+Math.ceil(h.m.slice(5)/3)+'/'+h.m.slice(2,4):mes(h.m),G=[...new Set(H.map(gk))],apW=Math.max(100,G.length/({m:12,q:5,s:4,y:99})[apG]*100);
  const barCls=rkL.filter(x=>x!=='rTot'),barTot=rkL.includes('rTot')||!barCls.length,ARb=HH();
  // uma barra por mês: carteira inteira se ela estiver marcada; senão, o conjunto das classes marcadas (ganho somado ÷ capital somado)
- const barV=S.map(h=>{if(barTot)return h.rTot==null?null:h.rTot*100;const i=ARb.indexOf(h);if(i<1)return null;const p=ARb[i-1];let g=0,d=0;barCls.forEach(key=>{const k=SER.find(x=>x[3]===key)[0],fk=FKEY[k],F=h[fk]||0;g+=(h[k]||0)-(p[k]||0)-F;d+=(p[k]||0)+(h.FW&&h.FW[fk]!=null?h.FW[fk]:F/2)});return d>1?g/d*100:null});
+ const barV=S.map(h=>{if(barTot)return h.rTot==null?null:h.rTot*100;if(barCls.length===1&&h[barCls[0]]!=null)return h[barCls[0]]*100;const i=ARb.indexOf(h);if(i<1)return null;const p=ARb[i-1];let g=0,d=0;barCls.forEach(key=>{const k=SER.find(x=>x[3]===key)[0],fk=FKEY[k],F=h[fk]||0;g+=(h[k]||0)-(p[k]||0)-F;d+=(p[k]||0)+(h.FW&&h.FW[fk]!=null?h.FW[fk]:F/2)});return d>1?g/d*100:null});
  const al=CL.map(s=>({id:s[0],nm:s[1],c:s[2],valor:end[s[0]]||0})).filter(c=>c.valor>0).sort((a,b)=>b.valor-a.valor),alT=sum(al,c=>c.valor);
  const sc=al.find(c=>c.id===selC)||al[0],subs=Object.entries((end.sub||{})[sc.id]||{}).sort((a,b)=>b[1]-a[1]),sT=sum(subs,x=>x[1]);
  const inv=E.pat-(E.corr||0),rT=(E.rendAcum||0)+(E.rendEnc||0)+(E.fxCaixa||0);
@@ -1139,7 +1139,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='30/11 23:17';
+ let t='Cotações: sem dados do robô.';const VER='30/11 23:26';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
@@ -1161,6 +1161,9 @@ function robo(C,u){const d=document.createElement('div');d.id='robo';const n=doc
       await jset('dados/base',bs);msg.push(nh+' mês(es) do histórico corrigido(s) e '+na+' valor(es) mensal(is) de ativo')}
     if(P.movAdd){const mv=await jdoc('dados/mov');let n=0;P.movAdd.forEach(r=>{if(!mv.some(x=>x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]&&Math.abs((x[7]||0)-(r[7]||0))<.005)){mv.push(r);n++}});
       if(n){const ix=new Map(mv.map((r,i)=>[r,i]));mv.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:ix.get(x)-ix.get(y));await jset('dados/mov',mv)}msg.push(n+' linha(s) nova(s) no extrato')}
+    if(P.fluxoHistMes||P.pbBase||P.pbAcomp9){
+      if(P.fluxoHistMes){const bs=await jdoc('dados/base');bs.fluxoHist=Object.assign({},bs.fluxoHist,P.fluxoHistMes);await jset('dados/base',bs);msg.push(Object.keys(P.fluxoHistMes).length+' mês(es) da matriz de fluxo corrigido(s)')}
+      if(P.pbBase||P.pbAcomp9){const pb=await jdoc('dados/pb');let n=0;Object.entries(P.pbBase||{}).forEach(([t,v])=>{const r=(pb.base||[]).find(x=>x.t===t);if(r){Object.assign(r,v);n++}});if(P.pbAcomp9)pb.acomp9=Object.assign({},pb.acomp9,P.pbAcomp9);await jset('dados/pb',pb);msg.push('saldo de partida de set/26 corrigido ('+n+' ativo)')}}
     if(P.fechNu){for(const m in P.fechNu){const a=P.fechNu[m],d=await jdoc('fech/'+m);if(!d){msg.push('mês '+m+' não está fechado, nada alterado');continue}const e=((d.man&&d.man.nu)||[]).find(x=>x.tipo===a.tipo&&Math.abs(Math.abs(+x.v||0)-a.de)<.01);
       if(e){e.v=(+e.v<0?-1:1)*a.para;if(a.ap!=null)e.ap=a.ap;await jset('fech/'+m,d);msg.push('caixa Nubank de '+m+': '+a.tipo.toLowerCase()+' de '+a.de+' corrigido para '+a.para)}else msg.push('não achei em '+m+' o lançamento de '+a.de+' (pode já ter sido corrigido)')}}
     if(P.riscoObs){const es=(await jdoc('estado/carteira'))||{};es.riscoObs=Object.assign({},P.riscoObs,es.riscoObs||{});await jset('estado/carteira',es);try{localStorage.removeItem('ST')}catch(x){}msg.push(Object.keys(P.riscoObs).length+' observação(ões) de risco')}
