@@ -122,15 +122,20 @@ async function main() {
   // 4b. Fundos pela CVM, uma vez por dia (o arquivo do mês é grande)
   const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
   out.fundos = out.fundos || {};
-  if (out.fundosDia !== hoje || process.env.FORCAR_FUNDOS) {
+  if (out.fundosDia !== hoje || process.env.FORCAR_FUNDOS || !out.fundosHist) {
     try {
       const meses = [hoje.slice(0, 7).replace('-', '')];
       const ant = new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7) - 2, 1)).toISOString().slice(0, 7).replace('-', '');
       meses.push(ant);
+      // histórico diário de cotas (para converter aplicações em cotas e acompanhar a variação): na primeira vez busca 4 meses para trás
+      const semHist = !out.fundosHist || !Object.keys(out.fundosHist).length;
+      out.fundosHist = out.fundosHist || {};
+      if (semHist) for (let k = 3; k <= 5; k++) meses.push(new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7) - k, 1)).toISOString().slice(0, 7).replace('-', ''));
       const pads = Object.keys(FUNDOS).map(c => `-e '${c}'`).join(' ');
       for (const m of meses) {
         const falta = Object.keys(FUNDOS).filter(c => !(out.fundos[c] && out.fundos[c].d && out.fundos[c].d.slice(0, 7).replace('-', '') >= m));
-        if (m !== meses[0] && !falta.length) break;
+        const mesAnt = m === meses[1], temAnt = Object.keys(FUNDOS).every(c => Object.keys(out.fundosHist[c] || {}).some(d => d.slice(0, 7).replace('-', '') === m));
+        if (m !== meses[0] && !semHist && !falta.length && !(mesAnt && !temAnt)) break;
         try {
           execSync(`curl -sfL --max-time 180 -o /tmp/cvm.zip https://dados.cvm.gov.br/dados/FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_${m}.zip`);
           const cab = execSync(`unzip -p /tmp/cvm.zip | head -1`, { maxBuffer: 1e6 }).toString().trim().split(';');
@@ -141,10 +146,13 @@ async function main() {
             const c = l.split(';'); const cn = c[iC]; if (!FUNDOS[cn]) continue;
             const d = c[iD], q = Number(c[iQ]); if (!d || !Number.isFinite(q) || q <= 0) continue;
             const a = out.fundos[cn];
+            (out.fundosHist[cn] = out.fundosHist[cn] || {})[d] = q;
             if (!a || !a.d || d >= a.d) out.fundos[cn] = { nome: FUNDOS[cn], cota: q, d, pl: Number(c[iP]) || null, sub: iS >= 0 ? (c[iS] || null) : null };
           }
         } catch (e) { if (!(m === meses[0] && +hoje.slice(8, 10) <= 7)) erros.push('CVM ' + m + ': ' + String(e.message).slice(0, 160)); }   // nos primeiros dias do mês a CVM ainda não publicou o arquivo: não é erro
       }
+      const corte = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);   // guarda uns 13 meses de cotas
+      Object.keys(out.fundosHist).forEach(c => { if (!FUNDOS[c]) { delete out.fundosHist[c]; return; } Object.keys(out.fundosHist[c]).forEach(d => { if (d < corte) delete out.fundosHist[c][d]; }); });
       Object.keys(out.fundos).forEach(c => { if (!FUNDOS[c]) delete out.fundos[c]; });   // tira fundos que saíram da lista
       Object.keys(FUNDOS).forEach(c => { if (!out.fundos[c]) erros.push('fundo sem cota na CVM: ' + FUNDOS[c] + ' (' + c + ')'); });
       out.fundosDia = hoje;
