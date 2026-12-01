@@ -143,7 +143,7 @@ async function main() {
             const a = out.fundos[cn];
             if (!a || !a.d || d >= a.d) out.fundos[cn] = { nome: FUNDOS[cn], cota: q, d, pl: Number(c[iP]) || null, sub: iS >= 0 ? (c[iS] || null) : null };
           }
-        } catch (e) { erros.push('CVM ' + m + ': ' + String(e.message).slice(0, 160)); }
+        } catch (e) { if (!(m === meses[0] && +hoje.slice(8, 10) <= 7)) erros.push('CVM ' + m + ': ' + String(e.message).slice(0, 160)); }   // nos primeiros dias do mês a CVM ainda não publicou o arquivo: não é erro
       }
       Object.keys(out.fundos).forEach(c => { if (!FUNDOS[c]) delete out.fundos[c]; });   // tira fundos que saíram da lista
       Object.keys(FUNDOS).forEach(c => { if (!out.fundos[c]) erros.push('fundo sem cota na CVM: ' + FUNDOS[c] + ' (' + c + ')'); });
