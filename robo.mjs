@@ -60,7 +60,14 @@ async function brapi(sym) {          // plano grátis: 1 ativo por chamada, 1 ch
   if (!x || !x.data || typeof x.data.regularMarketPrice !== 'number') throw new Error('resposta sem preço');
   return { p: x.data.regularMarketPrice, ant: x.data.regularMarketPreviousClose, t: x.data.regularMarketTime };
 }
-const sgs = (serie, n) => pega(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/${n}?formato=json`);
+async function sgs(serie, n) {        // o Banco Central às vezes não responde: insiste mais 2 vezes com pausa maior
+  let err;
+  for (let i = 0; i < 3; i++) {
+    try { return await pega(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/${n}?formato=json`); }
+    catch (e) { err = e; await pausa(5000 * (i + 1)); }
+  }
+  throw err;
+}
 const iso = d => d.split('/').reverse().join('-');
 
 if (process.argv[1] && process.argv[1].endsWith('robo.mjs')) await main();
@@ -183,7 +190,10 @@ async function main() {
   }
 
   // 5. Banco Central
-  try { const a = await sgs(1, 10); a.forEach(x => { out.usdDia[iso(x.data)] = +x.valor; }); const u = a[a.length - 1]; out.usd = { p: +u.valor, d: iso(u.data) }; }
+  out.bcOk = out.bcOk || {};
+  const okBC = k => { out.bcOk[k] = new Date().toISOString(); };
+  const falhaBC = (k, msg) => { const u = out.bcOk[k]; if (!u || Date.now() - new Date(u) > 2 * 864e5) erros.push(msg + (u ? ' (último acerto em ' + u.slice(0, 10) + ')' : '')); };
+  try { const a = await sgs(1, 10); a.forEach(x => { out.usdDia[iso(x.data)] = +x.valor; }); const u = a[a.length - 1]; out.usd = { p: +u.valor, d: iso(u.data) }; okBC('usd'); }
   catch (e) {          // plano B: serviço PTAX (Olinda) do próprio Banco Central
     try {
       const f = d => String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0') + '-' + d.getUTCFullYear();
@@ -192,11 +202,11 @@ async function main() {
       const a = (j.value || []).filter(x => x.cotacaoVenda);
       if (!a.length) throw new Error('lista vazia');
       a.forEach(x => { out.usdDia[String(x.dataHoraCotacao).slice(0, 10)] = +x.cotacaoVenda; });
-      const u = a[a.length - 1]; out.usd = { p: +u.cotacaoVenda, d: String(u.dataHoraCotacao).slice(0, 10) };
-    } catch (e2) { erros.push('dólar: ' + e.message + ' / plano B: ' + e2.message); }
+      const u = a[a.length - 1]; out.usd = { p: +u.cotacaoVenda, d: String(u.dataHoraCotacao).slice(0, 10) }; okBC('usd');
+    } catch (e2) { falhaBC('usd', 'dólar: ' + e.message + ' / plano B: ' + e2.message); }
   }
-  try { (await sgs(4391, 12)).forEach(x => { out.cdi[iso(x.data).slice(0, 7)] = +x.valor; }); } catch (e) { erros.push('CDI: ' + e.message); }
-  try { (await sgs(433, 12)).forEach(x => { out.ipca[iso(x.data).slice(0, 7)] = +x.valor; }); } catch (e) { erros.push('IPCA: ' + e.message); }
+  try { (await sgs(4391, 12)).forEach(x => { out.cdi[iso(x.data).slice(0, 7)] = +x.valor; }); okBC('cdi'); } catch (e) { falhaBC('cdi', 'CDI: ' + e.message); }
+  try { (await sgs(433, 12)).forEach(x => { out.ipca[iso(x.data).slice(0, 7)] = +x.valor; }); okBC('ipca'); } catch (e) { falhaBC('ipca', 'IPCA: ' + e.message); }
 
   // 6. Fechamento de cada mês: a última rodada do mês fica guardada para fechar a carteira depois
   out.fechM = out.fechM || {};
