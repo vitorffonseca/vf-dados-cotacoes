@@ -338,7 +338,7 @@ function pFech(PB,F,man){man=man||{};const cxM=man.cx||{},vals=man.vals||{},nu=m
     const prv=!t;if(prv)t=((m.rt||'RF')+' '+pNorm(m.em||'')).trim()+' - '+m.a;k=t;if(!A[k]){A[k]={t:k,cls:'rf',tipo:'val',sub:'',q:null,pm:null,v0:0,q1:null,c1:0,prov1:0,bloco1:1,real:0,parc1:0,fech:0,aplic1:0,juros1:0,conta:m.conta,novo:1,provis:prv};novo.push(k)}cod[m.a]=k;if(prv)rfNovo.push({cod:m.a,t:k,v:m.v,d:m.d,pr:m.pr||m.a,rt:m.rt||'',em:m.em||''});else rfLido.push({t:k,v:m.v,d:m.d,auto})}
    A[k].aplic1=(A[k].aplic1||0)+m.v;A[k].apNovo=(A[k].apNovo||0)+m.v;lig[m.a]=k}
   else if(m.tipo==='Vencimento'){const k=A[cod[m.a]]?cod[m.a]:fVal(cod[m.a]||m.a);add('rf',-m.v);if(k){A[k].vencido=m.d;A[k].princ=(A[k].princ||0)+m.v;lig[m.a]=k}else cupSem.push({a:m.a,v:m.v,d:m.d,venc:1,de:m.pr||''})}
-  else if((m.tipo==='Compra'||m.tipo==='Venda')&&m.rf)add('rf',m.tipo==='Compra'?m.v:-m.v);
+  else if((m.tipo==='Compra'||m.tipo==='Venda')&&m.rf){add('rf',m.tipo==='Compra'?m.v:-m.v);if(m.tipo==='Compra'){const k=A[cod[m.a]]?cod[m.a]:fVal(cod[m.a]||m.a);if(k){A[k].aplic1=(A[k].aplic1||0)+m.v;A[k].apNovo=(A[k].apNovo||0)+m.v}}}
   else if(m.tipo==='Aplicação'){const k=Object.keys(A).find(k=>A[k].tipo==='val'&&pKey(k)===pKey(m.a));if(k){A[k].aplic1=(A[k].aplic1||0)+m.v;A[k].apNovo=(A[k].apNovo||0)+m.v;add(A[k].cls,m.v)}}});
  const custos={};[['BTG','acoes'],['XP','fiis']].forEach(([ct,c])=>{const cf=movs.filter(m=>m.conta===ct&&m.tipo==='Conferência'&&m.src!=='B3'&&/LIQ BOLSA \(Operacoes\)|OPERA[ÇC][ÕO]ES EM BOLSA/i.test(m.a||'')&&!(m.nota||'').startsWith('Liquida no'));if(!cf.length)return;
   const cash=-cf.reduce((s,m)=>s+m.v,0)-movs.filter(m=>m.conta===ct&&m.tipo==='Custo').reduce((s,m)=>s+m.v,0),gross=movs.filter(m=>m.conta===ct&&m.src==='B3'&&!m.rf&&(m.tipo==='Compra'||m.tipo==='Venda')).reduce((s,m)=>s+(m.tipo==='Compra'?m.v:-m.v),0),k=cash-gross;if(Math.abs(k)<300){custos[c]=k;add(c,k)}});
@@ -1141,7 +1141,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='01/12 15:42';
+ let t='Cotações: sem dados do robô.';const VER='01/12 15:50';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
