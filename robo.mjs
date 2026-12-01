@@ -183,7 +183,18 @@ async function main() {
   }
 
   // 5. Banco Central
-  try { const a = await sgs(1, 10); a.forEach(x => { out.usdDia[iso(x.data)] = +x.valor; }); const u = a[a.length - 1]; out.usd = { p: +u.valor, d: iso(u.data) }; } catch (e) { erros.push('dólar: ' + e.message); }
+  try { const a = await sgs(1, 10); a.forEach(x => { out.usdDia[iso(x.data)] = +x.valor; }); const u = a[a.length - 1]; out.usd = { p: +u.valor, d: iso(u.data) }; }
+  catch (e) {          // plano B: serviço PTAX (Olinda) do próprio Banco Central
+    try {
+      const f = d => String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0') + '-' + d.getUTCFullYear();
+      const fim = new Date(), ini = new Date(Date.now() - 15 * 864e5);
+      const j = await pega(`https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@a,dataFinalCotacao=@b)?@a='${f(ini)}'&@b='${f(fim)}'&$format=json&$select=cotacaoVenda,dataHoraCotacao`);
+      const a = (j.value || []).filter(x => x.cotacaoVenda);
+      if (!a.length) throw new Error('lista vazia');
+      a.forEach(x => { out.usdDia[String(x.dataHoraCotacao).slice(0, 10)] = +x.cotacaoVenda; });
+      const u = a[a.length - 1]; out.usd = { p: +u.cotacaoVenda, d: String(u.dataHoraCotacao).slice(0, 10) };
+    } catch (e2) { erros.push('dólar: ' + e.message + ' / plano B: ' + e2.message); }
+  }
   try { (await sgs(4391, 12)).forEach(x => { out.cdi[iso(x.data).slice(0, 7)] = +x.valor; }); } catch (e) { erros.push('CDI: ' + e.message); }
   try { (await sgs(433, 12)).forEach(x => { out.ipca[iso(x.data).slice(0, 7)] = +x.valor; }); } catch (e) { erros.push('IPCA: ' + e.message); }
 
