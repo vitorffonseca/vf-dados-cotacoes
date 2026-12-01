@@ -118,6 +118,9 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 .cxh{background:color-mix(in srgb,var(--c-caixa) 38%,var(--surface))}.f-y.cxh,.f-r.cxh{background:inherit}.tx{font-weight:700;border-bottom:1px dotted var(--muted);cursor:help}
 #fxT th.fxg{text-align:center;border-left:1px solid var(--line)}#fxT .fxc{border-left:1px solid var(--line)}#fxT tr.fxh{cursor:pointer}#fxT tr.fxh td{font-weight:600}#fxT tr.fxd td{color:var(--muted);font-size:12px}#fxT tr.fx3b td{background:color-mix(in srgb,var(--k2) 34%,var(--surface));font-weight:700}#fxT tr.fxsub td:first-child{padding-left:24px}#fxT tr.fxd2 td:first-child{padding-left:40px}#fxT tr.fxs td{background:var(--surface2);font-weight:600}#fxT tr.fx1 td{background:color-mix(in srgb,var(--accent) 11%,var(--surface))}#fxT tr.fx2 td{background:color-mix(in srgb,var(--pos) 13%,var(--surface))}#fxT tr.fx3 td{background:color-mix(in srgb,var(--k2) 16%,var(--surface))}#fxT tr.fx4 td{background:color-mix(in srgb,var(--neg) 12%,var(--surface));font-weight:600}#fxT .tx{font-weight:inherit}
 .cotd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;border:1px solid var(--muted);vertical-align:middle}.cotd.on{background:var(--pos);border-color:var(--pos)}
+.etot{background:var(--surface2);border-radius:10px;padding:10px 14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.etot small{color:var(--muted);font-size:13px}.etot>b{font-family:var(--f-d);font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ecards{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px}.ecard>b{white-space:nowrap}.ecard .el>div{display:flex;justify-content:space-between;gap:6px}.ecard .el span{white-space:nowrap}.ecard .el>div>span:first-child{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){.ecards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -941,16 +944,16 @@ const isPar=e=>e.sec.startsWith('Geral')||!!e.par;
 function encerradas(){
  const PAR={acoes:0,fiis:0,ext:0};D.enc.filter(e=>e.sec.startsWith('Geral')).forEach(e=>PAR[eCls(e)]+=e.rent);
  const inR=e=>e.rentBRL!=null?e.rentBRL:e.rent*D.usd,uP=sum(D.enc.filter(e=>e.usd&&isPar(e)),e=>e.rent),uT=D.encUsd-uP,uPB=D.encUsdBRL!=null?sum(D.enc.filter(e=>e.usd&&isPar(e)),inR):uP*D.usd,uTB=D.encUsdBRL!=null?sum(D.enc.filter(e=>e.usd&&!isPar(e)),inR):uT*D.usd,cards=[
-  ['acoes',[['Posições encerradas',ET_.acoesPos],['Vendas parciais',PAR.acoes],['Shorts',ET_.shorts],['Fundos de ações',ET_.fundos]]],
-  ['fiis',[['Posições encerradas',ET_.fiis],['Vendas parciais',PAR.fiis]]],
-  ['ext',[['Posições encerradas: US$ '+num(uT),uTB],['Vendas parciais: US$ '+num(uP),uPB],['Operações em reais',ET_.extBRL]]],
-  ['rf',[['Títulos: vencimentos e resgates',ENC.rf],['Caixa: resgates',ENC.caixa]]],
+  ['acoes',[['Encerradas',ET_.acoesPos,'Posições encerradas'],['Parciais',PAR.acoes,'Vendas parciais'],['Shorts',ET_.shorts],['Fundos',ET_.fundos,'Fundos de ações']]],
+  ['fiis',[['Encerradas',ET_.fiis,'Posições encerradas'],['Parciais',PAR.fiis,'Vendas parciais']]],
+  ['ext',[['Encerradas',uTB,'Posições encerradas, US$ '+num(uT)+', em reais'],['Parciais',uPB,'Vendas parciais, US$ '+num(uP)+', em reais'],['Op. em reais',ET_.extBRL,'Operações em reais']]],
+  ['rf',[['Títulos',ENC.rf,'Títulos: vencimentos e resgates'],['Caixa',ENC.caixa,'Caixa: resgates']]],
   ['alt',[['Cripto',ET_.cripto],['COE',ET_.coe]]]],TT=sum(cards,c=>sum(c[1],l=>l[1]));
  const anos=[...new Set(D.enc.map(e=>e.data.slice(0,4)))].sort().reverse();
  const rows=D.enc.filter(e=>(!fSec||eCls(e)===fSec)&&(!fAno||e.data.startsWith(fAno))&&(!fTipo||(fTipo==='p')===isPar(e))).sort((a,b)=>b.data.localeCompare(a.data));
- $('#app').innerHTML=`<div class="ecards"><div class="ecard tot"><small>Resultado realizado</small><b class="${sg(TT)}">${brl(TT)}</b><span class="sub">Soma de todas as classes, com o dólar a R$ ${num(D.usd,4)}</span></div>
- ${cards.map(c=>{const s=sum(c[1],l=>l[1]),u=c[0]==='ext';return `<div class="ecard" style="border-top-color:var(${CN[c[0]][1]})"><small><i class="dot" style="background:var(${CN[c[0]][1]})"></i> ${CN[c[0]][0]}</small><b class="${sg(u?D.encUsd:s)}">${u?'US$ '+num(D.encUsd):brl(s)}</b>${u?`<span class="sub">total em reais <b class="${sg(s)}">${brl(s)}</b></span>`:''}
-  ${c[1].length>1?`<div class="el">${c[1].map(l=>`<div><span>${l[0]}</span><span class="num ${sg(l[1])}">${brl(l[1])}</span></div>`).join('')}</div>`:''}</div>`}).join('')}</div>
+ $('#app').innerHTML=`<div class="etot"><small>Resultado realizado</small><b class="${sg(TT)}">${brl(TT)}</b><span class="sub">Soma de todas as classes, com o dólar a R$ ${num(D.usd,4)}</span></div><div class="ecards">
+ ${cards.map(c=>{const s=sum(c[1],l=>l[1]),u=c[0]==='ext';return `<div class="ecard" style="border-top-color:var(${CN[c[0]][1]})"><small><i class="dot" style="background:var(${CN[c[0]][1]})"></i> ${CN[c[0]][0]}</small><b class="${sg(u?D.encUsd:s)}">${u?'US$ '+num(D.encUsd,0):brl(s,0)}</b>
+  ${c[1].length>1?`<div class="el">${(u?[['Em reais',s,'Total do exterior em reais']]:[]).concat(c[1]).map(l=>`<div title="${esc(l[2]||l[0])}: ${brl(l[1])}"><span>${l[0]}</span><span class="num ${sg(l[1])}">${num(l[1],0)}</span></div>`).join('')}</div>`:''}</div>`}).join('')}</div>
  <div class="panel"><div class="ph"><div><h2>Operações encerradas</h2><div class="sub">${rows.length} operações · resultado <b class="${sg(sum(rows,r=>r.rent))}">${num(sum(rows,r=>r.rent))}</b> na moeda de cada operação. A etiqueta "parcial" marca venda de parte de uma posição que segue aberta. Resgates do caixa aparecem em Renda fixa.</div></div>
  <div class="chips" style="gap:8px"><select id="fSec" aria-label="Classe"><option value="">Todas as classes</option>${['acoes','fiis','ext','rf','alt'].map(s=>`<option value="${s}" ${s===fSec?'selected':''}>${CN[s][0]}</option>`).join('')}</select><select id="fTipo" aria-label="Tipo"><option value="">Totais e parciais</option><option value="t" ${fTipo==='t'?'selected':''}>Só encerradas por completo</option><option value="p" ${fTipo==='p'?'selected':''}>Só vendas parciais</option></select><select id="fAno" aria-label="Ano"><option value="">Todos os anos</option>${anos.map(a=>`<option ${a===fAno?'selected':''}>${a}</option>`).join('')}</select></div></div>
  <div class="tw"><table><thead><tr><th>Ativo</th><th class="l">Classe</th><th>Data venda</th><th>Qtd</th><th>PM compra</th><th>Valor compra</th><th>PM venda</th><th>Valor venda</th><th>Proventos</th><th>Resultado</th><th>%</th></tr></thead><tbody>
@@ -1136,7 +1139,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='30/11 22:38';
+ let t='Cotações: sem dados do robô.';const VER='30/11 22:51';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
