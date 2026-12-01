@@ -1139,7 +1139,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='30/11 22:51';
+ let t='Cotações: sem dados do robô.';const VER='30/11 23:17';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
@@ -1155,6 +1155,12 @@ function robo(C,u){const d=document.createElement('div');d.id='robo';const n=doc
     if(P.pb){const pb=await jdoc('dados/pb');Object.assign(pb,P.pb);await jset('dados/pb',pb);msg.push('saldos de partida das contas')}
     if(P.cotas||P.rf||P.fluxoHist||P.rfMeta){const bs=await jdoc('dados/base');let n=0,m=0;if(P.fluxoHist){bs.fluxoHist=P.fluxoHist;msg.push(Object.keys(P.fluxoHist).length+' mês(es) de fluxo da planilha')}if(P.cotas)[...bs.fundosAcoes,...bs.fundosExt].forEach(r=>{const v=P.cotas[r.t];if(typeof v==='number'&&v>0){r.cotas=v;n++}});
      if(P.rf)bs.rf.forEach(r=>{const v=P.rf[r.t];if(v&&v.ir>0){r.ir=v.ir;r.taxaB=v.taxaB;m++}});if(P.rfMeta){let k=0;bs.rf.forEach(r=>{const v=P.rfMeta[r.t];if(v){Object.assign(r,v);k++}});msg.push(k+' título(s) com cadastro corrigido')}await jset('dados/base',bs);if(P.cotas)msg.push(n+' fundo(s) com cotas');if(P.rf)msg.push(m+' título(s) com taxa bruta e imposto')}
+    if(P.hist||P.ast){const bs=await jdoc('dados/base'),ms=bs.hist.map(h=>h.m);let nh=0,na=0;
+      Object.entries(P.hist||{}).forEach(([m,v])=>{const h=bs.hist.find(x=>x.m===m);if(!h)return;Object.entries(v).forEach(([k,x])=>{if(k==='sub'){h.sub=h.sub||{};Object.entries(x).forEach(([c,o])=>{h.sub[c]=Object.assign({},h.sub[c],o)})}else h[k]=x});nh++});
+      Object.entries(P.ast||{}).forEach(([t,v])=>{const a=(bs.ast||[]).find(x=>x.t===t);if(!a)return;Object.entries(v).forEach(([m,x])=>{const j=ms.indexOf(m)-a.i0;if(j>=0&&j<a.v.length){a.v[j]=x;na++}})});
+      await jset('dados/base',bs);msg.push(nh+' mês(es) do histórico corrigido(s) e '+na+' valor(es) mensal(is) de ativo')}
+    if(P.movAdd){const mv=await jdoc('dados/mov');let n=0;P.movAdd.forEach(r=>{if(!mv.some(x=>x[0]===r[0]&&x[1]===r[1]&&x[2]===r[2]&&Math.abs((x[7]||0)-(r[7]||0))<.005)){mv.push(r);n++}});
+      if(n){const ix=new Map(mv.map((r,i)=>[r,i]));mv.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:ix.get(x)-ix.get(y));await jset('dados/mov',mv)}msg.push(n+' linha(s) nova(s) no extrato')}
     if(P.fechNu){for(const m in P.fechNu){const a=P.fechNu[m],d=await jdoc('fech/'+m);if(!d){msg.push('mês '+m+' não está fechado, nada alterado');continue}const e=((d.man&&d.man.nu)||[]).find(x=>x.tipo===a.tipo&&Math.abs(Math.abs(+x.v||0)-a.de)<.01);
       if(e){e.v=(+e.v<0?-1:1)*a.para;if(a.ap!=null)e.ap=a.ap;await jset('fech/'+m,d);msg.push('caixa Nubank de '+m+': '+a.tipo.toLowerCase()+' de '+a.de+' corrigido para '+a.para)}else msg.push('não achei em '+m+' o lançamento de '+a.de+' (pode já ter sido corrigido)')}}
     if(P.riscoObs){const es=(await jdoc('estado/carteira'))||{};es.riscoObs=Object.assign({},P.riscoObs,es.riscoObs||{});await jset('estado/carteira',es);try{localStorage.removeItem('ST')}catch(x){}msg.push(Object.keys(P.riscoObs).length+' observação(ões) de risco')}
