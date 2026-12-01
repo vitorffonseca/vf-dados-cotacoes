@@ -286,8 +286,8 @@ function parseBTG(sh){const pos=[],movs=[],cx=[];let ini=null,fim=null;
  let mode='';(sh['Renda Variavel']||[]).forEach(r=>{r=r||[];const a=pTxt(r[1]);if(/^Posi[çc][ãa]o >/.test(a)){mode='';return}if(/^Movimenta[çc][ãa]o >/.test(a)){mode='';return}if(a==='Código'){mode='pos';return}if(a==='Data'){mode='mov';return}if(/^Total/.test(a)||!a){return}
   if(mode==='pos'&&pNum(r[3])!=null)pos.push({conta:'BTG',tipo:'rv',nome:a,q:pNum(r[3]),preco:pNum(r[4]),pm:pNum(r[5]),valor:pNum(r[6])});
   else if(mode==='mov')movs.push({d:pIso(r[1]),conta:'BTG',tipo:'Conferência',a:pTxt(r[3]),q:pNum(r[4]),p:pNum(r[5]),v:pNum(r[6]),src:'BTG',nota:pTxt(r[2])+' no pregão, custos '+(pNum(r[7])||0).toLocaleString('pt-BR')})});
- (sh['Conta Corrente']||[]).forEach(r=>{r=r||[];const ds=pTxt(r[2]),v=pNum(r[3]),s=pNum(r[4]);if(/^Saldo Anterior/i.test(ds)){ini=s;return}if(/^Saldo Final/i.test(ds)){fim=s;return}if(!ds||v==null)return;const dt=pIso(r[1]);
-  if(/^(D[ÉE]BITO EM C\/C|CR[ÉE]DITO EM C\/C|TED|PIX)/i.test(ds))cx.push({id:'btg'+dt+v,d:dt,conta:'BTG',v,moeda:'BRL',desc:ds,sug:v>0?'Aporte':'Retirada'});
+ (sh['Conta Corrente']||[]).forEach(r=>{r=r||[];const ds=pTxt(r[2]),v=pNum(r[3]),s=pNum(r[4]);if(/^Saldo Anterior/i.test(ds)){ini=s;return}if(/^Saldo Final/i.test(ds)){fim=s;if(v&&/Rendimento/i.test(ds))movs.push({d:pIso(r[1]),conta:'BTG',tipo:'Rendimento da conta',a:'Saldo BTG',v,src:'BTG'});return}if(!ds||v==null)return;const dt=pIso(r[1]);
+  if(/^(D[ÉE]BITO EM C\/C|CR[ÉE]DITO EM C\/C|TED|PIX|TRANSFER[ÊE]NCIA)/i.test(ds))cx.push({id:'btg'+dt+v,d:dt,conta:'BTG',v,moeda:'BRL',desc:ds,sug:v>0?'Aporte':'Retirada'});
   else if(/CONTA REMUNERADA/i.test(ds))movs.push({d:dt,conta:'BTG',tipo:'Rendimento da conta',a:'Saldo BTG',v,src:'BTG'});
   else if(/IRRF|IR ETF|TAXA/i.test(ds))movs.push({d:dt,conta:'BTG',tipo:'Custo',a:ds.replace(/^LIQ BOLSA \(|\)$/g,''),v,src:'BTG'});
   else movs.push({d:dt,conta:'BTG',tipo:'Conferência',a:ds,v,src:'BTG',nota:'Já vem da B3'})});
@@ -794,7 +794,8 @@ function visao(){
  const L=S.map(lab),k=v=>(Math.abs(v)>=1000?num(v/1000,0)+' mil':num(v,0)),p1=v=>num(v,1)+'%';
  const tot=S.map(h=>sum(SER,s=>h[s[0]]));
  const oP=baseOpts(patMode==='pct'?p1:(v,a)=>a?k(v):brl(v,0),true);if(patMode==='pct')oP.scales.y.max=100;oP.scales.y.grid={color:'rgba(128,134,148,.5)',lineWidth:1,z:1};oP.plugins.legend.reverse=true;oP.plugins.tooltip.callbacks.footer=it=>{const i=it[0].dataIndex;return['Investido: '+brl(tot[i]-(S[i].corr||0),0),'Patrimônio total, com o saldo nas corretoras: '+brl(tot[i],0)]};oP.plugins.tooltip.reverse=true;
- mk('cPat',{type:'line',data:{labels:L,datasets:SER.map(s=>({label:s[1],data:S.map((h,i)=>patMode==='pct'?(h[s[0]]||0)/tot[i]*100:h[s[0]]||0),borderColor:css(s[2]),backgroundColor:css(s[2])+'d9',fill:true,borderWidth:1,pointRadius:0,tension:.25}))},options:oP});
+ mk('cPat',{type:'line',data:{labels:L,datasets:SER.map(s=>({label:s[1],data:S.map((h,i)=>patMode==='pct'?(h[s[0]]||0)/tot[i]*100:h[s[0]]||0),borderColor:css(s[2]),backgroundColor:css(s[2])+'d9',fill:true,borderWidth:1,pointRadius:0,tension:.25}))},options:oP,plugins:patMode==='pct'?[{id:'patLb',afterDatasetsDraw(ch){const c=ch.ctx,ar=ch.chartArea,n=ch.data.labels.length,st=Math.max(1,Math.ceil(n/14));c.save();c.font='600 10.5px Inter, sans-serif';c.fillStyle=css('--fg');c.textBaseline='middle';
+  for(let i=0;i<n;i++){if((n-1-i)%st)continue;let base=ar.bottom;ch.data.datasets.forEach((d,di)=>{if(!ch.isDatasetVisible(di))return;const pt=ch.getDatasetMeta(di).data[i];if(!pt)return;const top=pt.y,h=base-top,v=d.data[i];if(h>=12&&v>=.5){c.textAlign=i===0?'left':i===n-1?'right':'center';c.fillText(Math.round(v)+'%',pt.x+(i===0?3:i===n-1?-3:0),(top+base)/2)}base=top})}c.restore()}}]:[]});
 
  const oR=baseOpts(p1,false);oR.scales.y1={position:'right',grid:{display:false},border:{display:false},ticks:{color:css('--muted'),font:{size:11},callback:v=>p1(v)}};
  {const lv=[].concat(...lineDs(S,rkL,'y1').map(d=>d.data)).filter(v=>v!=null&&isFinite(v)),bv=barV.filter(v=>v!=null&&isFinite(v)),rg=a=>[Math.max(0,-Math.min(0,...a))*1.08,Math.max(0,...a)*1.08],B=rg(bv),Ln=rg(lv);
@@ -1139,7 +1140,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='01/12 12:18';
+ let t='Cotações: sem dados do robô.';const VER='01/12 13:56';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
