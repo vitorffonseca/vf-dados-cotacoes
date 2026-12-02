@@ -82,3 +82,30 @@ Decisões que o Vitor já tomou. Não mudar sem perguntar.
 - Depois de lançamento manual não recarregar sozinho: aparece o botão amarelo "Atualizar agora".
 - Avisos curtos. Detalhe vai no texto que aparece ao passar o mouse.
 - Abrir e fechar grupos não pode mudar a posição da rolagem.
+
+## Como ler o release de cada empresa
+
+Regras confirmadas pelo Vitor. Vale para o trimestre novo de cada release.
+
+Em geral:
+
+- FCL = caixa líquido das atividades operacionais mais o caixa líquido das atividades de investimento, como na demonstração de fluxo de caixa do release. Aplicações financeiras ficam dentro. Não separar capex.
+- Várias tabelas de dívida vêm do trimestre mais antigo para o mais novo. Conferir a coluna antes de ler.
+- Em releases com tabela em imagem (PRIO3), a leitura é visual, página por página.
+
+Por empresa:
+
+- **SMFT3:** EBITDA ajustado. Lucro **recorrente**, não o contábil. Dívida líquida **ajustada** (tabela Caixa e endividamento, que soma "Outros passivos e ativos"). Patrimônio líquido total do balanço. Número de ações não aparece no texto do release.
+- **PRIO3:** tudo em dólar e ex-IFRS 16: EBITDA ajustado e lucro da tabela Resultados do Período, dívida líquida do gráfico de dívida. Patrimônio líquido do balanço. O release traz o EBITDA com decimais e o lançamento foi arredondado para baixo, diferença sem importância.
+- **MDNE3:** EBITDA ajustado, lucro líquido do trimestre, dívida líquida da tabela Caixa líquido e endividamento, patrimônio líquido total. Fluxo operacional (FCO, não FCL) da demonstração de fluxo de caixa, primeira coluna. Número de ações: o do último dia do trimestre, que está na tabela de resultados do release.
+- **Dívida líquida:** quando a empresa tem mais caixa que dívida, lançar **negativo** (SEER3 e MELK3 estão nesse caso).
+- **FCL:** operacional **mais** investimento, com o sinal que vier. O investimento costuma ser negativo, mas em trimestre de resgate de aplicações financeiras pode ser positivo (SBSP3 no 3T26). Quando o release só traz o acumulado do ano, o trimestre é o acumulado menos os trimestres já lançados (TTEN3).
+- **TTEN3:** EBITDA ajustado com hedge, lucro líquido, dívida líquida pela tabela do release, patrimônio total. FCL trimestral pela regra do acumulado.
+- **SEER3:** EBITDA ajustado, lucro ajustado, dívida líquida (caixa líquido vira negativo), "FCL" = GOC líquida pós-capex, patrimônio consolidado.
+- **INBR34:** banco. Lucro líquido, ROE anualizado, patrimônio líquido total (com minoritários). O balanço do release é imagem.
+- **MELK3:** EBITDA ajustado, lucro, dívida líquida (caixa líquido vira negativo), FCO, patrimônio total. As tabelas vêm do trimestre mais antigo para o mais novo.
+- **MRVE3:** "resultado operacional" = resultado operacional antes do financeiro consolidado. Lucro = resultado líquido consolidado do período (com minoritários). FCO da demonstração. Dívida líquida: empréstimos de curto e longo prazo mais os de ativos mantidos para venda, menos caixa e aplicações financeiras (circulante e não circulante). A plataforma Oceans14, de onde vinha o número antigo, nunca foi conferida contra o release.
+- **AXIA3:** EBITDA, lucro IFRS ajustado, dívida líquida ajustada, FCL e patrimônio como o release apresenta, em milhões.
+- **SBSP3:** EBITDA e lucro do release. Dívida líquida = empréstimos de curto e longo prazo menos caixa e aplicações financeiras (sem caixa restrito). Patrimônio total. Ações já consideram o desdobramento de 1 para 5.
+- **VIVA3:** EBITDA e lucro são os **ajustados** do release (os destacados no resumo). Dívida líquida incluindo risco sacado. FCL = caixa líquido das atividades operacionais mais caixa das atividades de investimento. Patrimônio total.
+- **BPAC11:** banco. Receita total, lucro **contábil** (não o ajustado), ROE = ROAE anualizado ajustado, patrimônio líquido. Ações: número total de ações do release dividido por 3 (cada unit tem 3 ações).
