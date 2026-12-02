@@ -191,6 +191,14 @@ async function main() {
     if (Object.keys(fM).length > 12) out.ifixM = fM; else erros.push('histórico do IFIX veio curto ou vazio');
   } catch (e) { erros.push('aba Hist: ' + e.message); }
 
+  // 4c2. Beta de cada ação, calculado na aba Beta da planilha (colunas E:H: Ticker, Beta 36m, Beta 12m, Semanas)
+  try {
+    const L = csv(await pega(PLANILHA.replace('/export?format=csv', '/gviz/tq?tqx=out:csv&sheet=Beta&range=E1:H80'), {}, true)).slice(1);
+    const B = {};
+    for (const l of L) { const t = String(l[0] || '').trim().toUpperCase(), b36 = numBR(l[1]), b12 = numBR(l[2]), n = numBR(l[3]); if (t && (b36 != null || b12 != null)) B[t] = { b36, b12, n: n || 0 }; }
+    if (Object.keys(B).length) out.beta = B; else alertas.push('aba Beta da planilha veio vazia (mantidos os betas anteriores)');
+  } catch (e) { alertas.push('aba Beta: ' + String(e.message).slice(0, 120)); }
+
   // 4d. Tesouro Direto: preço e taxa do dia, e histórico de taxas desde 2023 (Tesouro Transparente), uma vez por dia
   // desligado: o site do Tesouro recusa a conexão do servidor do GitHub (curl 35). A página atualiza pelo navegador. Para testar de novo, defina TESOURO=1.
   if (process.env.TESOURO === '1' && (out.tesouroDia !== hoje || process.env.FORCAR_FUNDOS)) {
