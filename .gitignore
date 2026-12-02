@@ -1,0 +1,17 @@
+# DADOS PESSOAIS: nada desta lista pode ir para o GitHub. O repositório é público.
+privado/
+*.xlsx
+*.xls
+*.pdf
+*.csv
+backup-carteira-*.json
+carga*.json
+cotas*.json
+ajuste*.json
+ajustes*.json
+fundamentos*.json
+fluxo-historico*.json
+ratings*.json
+*PRIVADO*
+.env
+node_modules/
