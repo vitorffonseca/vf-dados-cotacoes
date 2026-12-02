@@ -121,6 +121,7 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 .etot{background:var(--surface2);border-radius:10px;padding:10px 14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.etot small{color:var(--muted);font-size:13px}.etot>b{font-family:var(--f-d);font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ecards{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px}.ecard>b{white-space:nowrap}.ecard .el>div{display:flex;justify-content:space-between;gap:6px}.ecard .el span{white-space:nowrap}.ecard .el>div>span:first-child{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){.ecards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.fnd{margin-bottom:12px}.fndT td.fv{cursor:pointer}.fndT td.fv:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}.fq{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;cursor:pointer;color:var(--fg)}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ select{font:inherit;font-size:12.5px;padding:4px 6px;border-radius:8px;border:1p
 
 <header><div class="wrap top">
 <div class="brand">VF <span>Investimentos</span><small>Gerenciada por Vitor Fonseca</small></div>
-<nav id="nav"><a href="#visao">Visão geral</a><a href="#posicoes">Posições</a><a href="#historico">Histórico</a><a href="#encerradas">Encerradas</a><a href="#extrato">Extrato</a><a href="#fechamento">Fechamento</a></nav>
+<nav id="nav"><a href="#visao">Visão geral</a><a href="#posicoes">Posições</a><a href="#fundamentos">Fundamentos</a><a href="#historico">Histórico</a><a href="#encerradas">Encerradas</a><a href="#extrato">Extrato</a><a href="#fechamento">Fechamento</a></nav>
 
 </div></header>
 <div class="wrap"><div id="notes"></div><main id="app"></main></div>
@@ -619,8 +620,8 @@ const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e)
 
 // ---------- estado gravado (observações, marcações, preço-teto) ----------
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let ST={notas:'',flags:{},tetos:{},movs:[],pil:{},cod:{},rfNovos:{},riscos:{},riscoObs:{}},dbRef=null,dbState='local',chain=Promise.resolve();
-(l=>{if(l&&typeof l==='object'){if(typeof l.notas==='string')ST.notas=l.notas;if(l.flags&&typeof l.flags==='object')ST.flags=l.flags;if(l.tetos&&typeof l.tetos==='object')ST.tetos=l.tetos;if(Array.isArray(l.movs))ST.movs=l.movs;if(l.pil&&typeof l.pil==='object')ST.pil=l.pil;if(l.cod&&typeof l.cod==='object')ST.cod=l.cod;if(l.rfNovos&&typeof l.rfNovos==='object')ST.rfNovos=l.rfNovos;if(l.riscos&&typeof l.riscos==='object')ST.riscos=l.riscos;if(l.riscoObs&&typeof l.riscoObs==='object')ST.riscoObs=l.riscoObs}})(store.get('ST',null));
+let ST={notas:'',flags:{},tetos:{},movs:[],pil:{},cod:{},rfNovos:{},riscos:{},riscoObs:{},fund:{}},dbRef=null,dbState='local',chain=Promise.resolve();
+(l=>{if(l&&typeof l==='object'){if(typeof l.notas==='string')ST.notas=l.notas;if(l.flags&&typeof l.flags==='object')ST.flags=l.flags;if(l.tetos&&typeof l.tetos==='object')ST.tetos=l.tetos;if(Array.isArray(l.movs))ST.movs=l.movs;if(l.pil&&typeof l.pil==='object')ST.pil=l.pil;if(l.cod&&typeof l.cod==='object')ST.cod=l.cod;if(l.rfNovos&&typeof l.rfNovos==='object')ST.rfNovos=l.rfNovos;if(l.riscos&&typeof l.riscos==='object')ST.riscos=l.riscos;if(l.riscoObs&&typeof l.riscoObs==='object')ST.riscoObs=l.riscoObs;if(l.fund&&typeof l.fund==='object')ST.fund=l.fund}})(store.get('ST',null));
 const unwrap=s=>!s?null:typeof s.data==='function'?s.data():(s.notas!==undefined||s.flags||s.tetos)?s:(s.data&&typeof s.data==='object')?s.data:null;
 function setS(m){const e=$('#obsS');if(e)e.textContent=m}
 function save(){store.set('ST',ST);if(dbState!=='db')return;setS('Salvando…');chain=chain.then(()=>dbRef.set(ST)).then(()=>setS('Salvo no banco de dados.')).catch(()=>setS('Não consegui salvar no banco. Ficou guardado só neste navegador.'))}
@@ -629,11 +630,11 @@ function renderNotes(){$('#notes').innerHTML=`${typeof xDirty!=='undefined'&&xDi
  $('#notes details').ontoggle=e=>store.set('obsOpen',e.target.open)}
 const tdA=(c,r,i)=>i===0?` data-flag="${esc(r.t)}" class="fg f-${ST.flags[r.t]||''}${r.setor==='Caixa'?' cxh':''}" title="Clique para marcar: amarelo, vermelho, sem marca"`:c[0]==='risco'?` data-risco="${esc(r.t)}" class="ed l"`:c[0]==='teto'?` data-teto="${esc(r.t)}" class="ed" title="${esc((ST.tetos[r.t]||{}).nota||'Clique para editar o preço-teto')}"`:` class="${c[2]==='txt'?'l':''}${c[0]==='setor'&&r.setor==='Caixa'?' cxh':''}"`;
 function tetoEd(tk){const r=[...D.acoes,...D.exterior].find(x=>x.t===tk),o=JSON.parse(JSON.stringify(ST.tetos[tk]||{hist:[]}));let m=$('#md');if(!m){m=document.createElement('div');m.id='md';m.className='modal';document.body.appendChild(m)}
- m.hidden=false;m.innerHTML=`<div class="mbox"><h2>Preço-teto de ${esc(tk)}</h2><label>Valor <input id="tv" type="number" step="0.01" value="${r.teto??''}"></label><label>Por que esse valor <textarea id="tn" rows="3"></textarea></label>
+ m.hidden=false;m.innerHTML=`<div class="mbox"><h2>Preço-teto de ${esc(tk)}</h2><label>Valor <input id="tv" type="number" step="0.01" value="${r.teto??''}"></label><label>Por que esse valor <textarea id="tn" rows="3"></textarea></label>${fundCalc(tk,1)?`<label>Múltiplo alvo (opcional) <span style="display:flex;gap:6px;align-items:center"><select id="tmk"><option value="">nenhum</option><option value="pl">P/L</option><option value="pvp">P/VP</option><option value="ev">EV/EBITDA</option></select><input id="tma" type="number" step="0.1" placeholder="ex.: 12" style="width:90px"><button type="button" class="btn" id="tmu">Usar este preço</button></span></label><div class="sub" id="tmr"></div>`:''}
  <div class="sub">${(o.hist||[]).length?'Histórico: '+o.hist.slice().reverse().map(h=>`${dt(h.d)} → ${num(h.v)}${h.nota?' ('+esc(h.nota)+')':''}`).join(' · '):'Valor da planilha: '+num(r.teto0)+'. Ainda sem alterações.'}</div>
  <div class="chips"><button id="tsv" aria-pressed="true">Salvar</button><button id="tcx">Cancelar</button></div></div>`;
- $('#tn').value=o.nota||'';$('#tcx').onclick=()=>{m.hidden=true};
- $('#tsv').onclick=()=>{const v=parseFloat($('#tv').value);if(!isFinite(v)||v<=0)return;const nota=$('#tn').value.trim();o.hist=o.hist||[];o.hist.push({d:new Date().toISOString().slice(0,10),v,nota});o.v=v;o.nota=nota;ST.tetos=Object.assign({},ST.tetos,{[tk]:o});save();m.hidden=true;const y=scrollY;posicoes();scrollTo(0,y)}}
+ $('#tn').value=o.nota||'';$('#tcx').onclick=()=>{m.hidden=true};if($('#tmk')){const mk=$('#tmk'),m0=o.mult||{};mk.value=m0.k||'';$('#tma').value=m0.alvo||'';const up=()=>{const p=fundPreco(tk,mk.value,parseFloat($('#tma').value));$('#tmr').textContent=mk.value&&p?'Preço que esse múltiplo dá hoje, com os resultados de 12 meses: '+brl(p)+'. O teto só muda se você clicar em Usar este preço e depois em Salvar.':mk.value?'Informe o alvo. Se já informou, faltam dados lançados para calcular.':'';return p};mk.onchange=$('#tma').oninput=up;up();$('#tmu').onclick=()=>{const p=up();if(p)$('#tv').value=p.toFixed(2)}}
+ $('#tsv').onclick=()=>{const v=parseFloat($('#tv').value);if(!isFinite(v)||v<=0)return;const nota=$('#tn').value.trim();if($('#tmk')){const k=$('#tmk').value,al=parseFloat($('#tma').value);if(k&&al>0)o.mult={k,alvo:al};else delete o.mult}o.hist=o.hist||[];o.hist.push({d:new Date().toISOString().slice(0,10),v,nota});o.v=v;o.nota=nota;ST.tetos=Object.assign({},ST.tetos,{[tk]:o});save();m.hidden=true;const y=scrollY;posicoes();scrollTo(0,y)}}
 
 const taxaC=(c,r,h)=>c[0]==='taxa'&&r.ir>0?`<b class="tx" title="Taxa líquida. Taxa bruta: ${num(r.taxaB,2)} · imposto considerado: ${num(r.ir*100,1)}%${r.taxaAuto?' · média ponderada das '+r.taxaAuto+' compras, pela taxa do Tesouro no dia útil anterior à liquidação':''}">${h}</b>`:h;
 const cotD=d=>typeof d==='string'&&d.length>=10?d.slice(8,10)+'/'+d.slice(5,7):'';
@@ -845,25 +846,77 @@ const aT=new Set([...D.acoes.map(r=>r.t),...D.enc.filter(e=>e.sec.startsWith('A�
 const ET_=D.encTot,cxE=sum(D.enc.filter(e=>e.sec.startsWith('Renda')&&/CAIXA/i.test(e.t)),e=>e.rent),ENC={acoes:ET_.acoesPos+ET_.shorts+ET_.fundos,fiis:ET_.fiis,ext:ET_.extBRL+(D.encUsdBRL!=null?D.encUsdBRL:D.encUsd*D.usd),rf:ET_.rf-cxE,caixa:cxE,alt:ET_.cripto+ET_.coe};
 D.enc.filter(e=>e.sec.startsWith('Geral')).forEach(e=>ENC[aT.has(e.t)?'acoes':fT.has(e.t)?'fiis':'ext']+=e.rent);
 const ENCG={ac:ENC.acoes-ET_.fundos,fa:ET_.fundos,ex:ENC.ext,fe:0};
+// ---------- Fundamentos: resultados por trimestre e múltiplos ----------
+const FLN=[['ebitda','EBITDA'],['lucro','Lucro'],['dl','Dívida líquida'],['fcl','FCL'],['pl','Patrimônio líquido'],['roe','ROE'],['rec','Receita']],FSOMA={ebitda:1,lucro:1,fcl:1,rec:1};
+const qInfo=q=>{let m=/^(\d)T(\d\d)$/.exec(q);if(m)return{o:+m[2]*4+ +m[1],n:1};m=/^(\d)T-(\d)T(\d\d)$/.exec(q);return m?{o:+m[3]*4+ +m[2],n:+m[2]- +m[1]+1}:{o:0,n:1}};
+const qEsperado=()=>{const d=new Date(Date.now()-45*864e5),q=Math.floor(d.getMonth()/3),y=d.getFullYear()%100;return q?y*4+q:(y-1)*4+4};
+function fundCalc(tk,preco){const f=(ST.fund||{})[tk];if(!f||!f.q)return null;const num1=v=>typeof v==='number'&&isFinite(v);
+ const todos=Object.keys(f.q).sort((a,b)=>qInfo(b).o-qInfo(a).o),qs=todos.filter(q=>FLN.some(l=>num1(f.q[q][l[0]])));if(!qs.length)return null;
+ const ult=k=>{for(const q of qs){const v=f.q[q][k];if(num1(v))return v}return null};
+ const s12=k=>{let n=0,s=0;for(const q of qs){const v=f.q[q][k];if(!num1(v))return null;s+=v;n+=qInfo(q).n;if(n===4)return s;if(n>4)return null}return null};
+ const fx=f.moeda==='USD'?(D.usd||1):1,mc=preco>0&&f.acoes>0?preco*f.acoes/fx:null,banco=f.tipo==='banco';
+ const E=s12('ebitda'),L=s12('lucro'),FC=s12('fcl'),R=s12('rec'),DL=ult('dl'),PL=ult('pl'),roeI=ult('roe');
+ return{f,q:qs[0],qs,todos,E,L,FC,R,DL,PL,mc,fx,def:qInfo(qs[0]).o<qEsperado(),
+  mPL:mc!=null&&L!=null&&L!==0?mc/L:null,mEV:!banco&&mc!=null&&E>0&&DL!=null?(mc+DL)/E:null,mPVP:mc!=null&&PL>0?mc/PL:null,mFCL:!banco&&mc>0&&FC!=null?FC/mc:null,mDL:!banco&&E>0&&DL!=null?DL/E:null,mROE:roeI!=null?roeI:L!=null&&PL>0?L/PL:null,
+  notas:todos.slice(0,4).map(q=>[q,(f.q[q]||{}).nota||''])}}
+// preço por ação (em reais) que corresponde a um múltiplo alvo, com os resultados de 12 meses
+function fundPreco(tk,k,alvo){const o=fundCalc(tk,1);if(!o||!(o.f.acoes>0)||!(alvo>0))return null;const v=k==='pl'?(o.L>0?alvo*o.L:null):k==='pvp'?(o.PL>0?alvo*o.PL:null):k==='ev'?(o.E>0&&o.DL!=null?alvo*o.E-o.DL:null):null;return v!=null&&v>0?v/o.f.acoes*o.fx:null}
+function betaDe(r){if(r&&r.setor==='Caixa')return{v:0,tip:'Caixa da carteira de ações: beta zero'};const b=((window.COT||{}).beta||{})[r.t];if(!b)return{v:null,tip:'Sem beta na aba Beta da planilha'};
+ const tip='36 meses: '+(b.b36!=null?num(b.b36,2):'–')+' · 12 meses: '+(b.b12!=null?num(b.b12,2):'–')+' · '+(b.n||0)+' semanas de histórico';
+ if(b.n>=140&&b.b36!=null)return{v:b.b36,tip};if(b.n>=45&&b.b12!=null)return{v:b.b12,curto:1,tip:tip+' · histórico curto, vale o de 12 meses'};return{v:null,tip:tip+' · histórico insuficiente'}}
+const escala=(a,cor,txt)=>`<span class="heat" style="min-width:0;background:color-mix(in srgb,var(${cor}) ${Math.round(Math.max(0,Math.min(1,a))*62)}%,transparent)">${txt}</span>`;
+const NCOR={g:'var(--pos)',y:'var(--k2)',r:'var(--neg)'},NNOME={g:'bom',y:'neutro',r:'ruim','':'sem nota'};
+Object.assign(F,{mpl:v=>v==null?'–':v<0?'<span class="sub">prejuízo</span>':num(v,1),mx:v=>v==null?'–':num(v,1),mx2:v=>v==null?'–':num(v,2),mpct:v=>v==null?'–':`<span class="${sg(v)}">${pct(v)}</span>`,
+ mroe:v=>v==null?'–':v<.1?escala((.1-v)/.1,'--neg',pct(v)):escala((v-.1)/.25,'--pos',pct(v)),
+ mdl:v=>v==null?'–':v<0?escala(-v,'--pos',num(v,2)):escala(v/3,'--neg',num(v,2)),
+ mbeta:(v,r)=>{const b=r&&r.betaI||{};return `<span title="${esc(b.tip||'')}">${v==null?'–':num(v,2)+(b.curto?'*':'')}</span>`},
+ mnotas:(v,r)=>!r||!r.fNotas||!r.fNotas.length?'–':r.fNotas.slice().reverse().map(x=>`<i class="dot" title="${x[0]}: ${NNOME[x[1]]}" style="background:${NCOR[x[1]]||'transparent'};border:1px solid ${NCOR[x[1]]||'var(--muted)'};margin:0 1px"></i>`).join(''),
+ mult:(v,r)=>!v?'–':v+(r&&r.fDef?' <span class="tagp" title="Já deveria existir um trimestre mais novo lançado">defasado</span>':'')});
+const C_MU=[['t','Ativo','txt',1],['pgr','% carteira','pct',1],['preco','Preço','brl',1],['teto','Preço-teto','brl',1],['desc','Desconto','dsc',1],['mPL','P/L','mpl',1],['mEV','EV/EBITDA','mx',1],['mPVP','P/VP','mx2',1],['mFCL','FCL yield','mpct',1],['mDL','DL/EBITDA','mdl',1],['mROE','ROE','mroe',1],['beta','Beta','mbeta',1],['fNotas','Notas','mnotas',1],['fUlt','Último','mult',1],['risco','Risco','risk',1],['setor','Setor','txt',0]];
+let acMode=store.get('acMode','pos');
+function fundRows(){D.acoes.forEach(r=>{const o=fundCalc(r.t,r.preco)||{};['mPL','mEV','mPVP','mFCL','mDL','mROE'].forEach(k=>r[k]=o[k]!=null?o[k]:null);r.fNotas=o.notas||null;r.fUlt=o.q||null;r.fDef=!!o.def;r.betaI=betaDe(r);r.beta=r.betaI.v;
+  const m=(ST.tetos[r.t]||{}).mult;r.tetoM=m&&m.k&&m.alvo>0?fundPreco(r.t,m.k,m.alvo):null})}
+function betaCart(rows){const a=rows.filter(r=>r.beta!=null&&r.valor>0),t=sum(rows,r=>r.valor),s=sum(a,r=>r.valor);return s>0?{v:sum(a,r=>r.valor*r.beta)/s,cob:t?s/t:0}:null}
+let fSel=null;
+function fundamentos(){const FD=ST.fund||{},pos={};D.acoes.forEach(r=>pos[r.t]=r);const px=t=>pos[t]?pos[t].preco:(((window.COT||{}).b3||{})[t]||{}).p||null;
+ const tks=Object.keys(FD).sort((a,b)=>((pos[b]||{}).valor||0)-((pos[a]||{}).valor||0)||a.localeCompare(b));
+ const nv=(v,k)=>v==null?'<span class="sub">–</span>':k==='roe'?pct(v):num(v,Math.abs(v)<100&&v%1?1:0);
+ const bloco=tk=>{const f=FD[tk],p=px(tk),o=fundCalc(tk,p),qs=Object.keys(f.q||{}).sort((a,b)=>qInfo(b).o-qInfo(a).o),pad=f.tipo==='banco'?['rec','lucro','roe','pl']:['ebitda','lucro','dl','fcl','pl'],lin=FLN.filter(l=>pad.includes(l[0])||(f.lin||{})[l[0]]||qs.some(q=>f.q[q][l[0]]!=null));
+  const s12={ebitda:o&&o.E,lucro:o&&o.L,fcl:o&&o.FC,rec:o&&o.R,dl:o&&o.DL,pl:o&&o.PL,roe:o&&o.mROE};
+  const mult=o?[['P/L',F.mpl(o.mPL)],['EV/EBITDA',F.mx(o.mEV)],['P/VP',F.mx2(o.mPVP)],['FCL yield',F.mpct(o.mFCL)],['DL/EBITDA',F.mdl(o.mDL)],['ROE',F.mroe(o.mROE)]].filter(x=>x[1]!=='–').map(x=>x[0]+' <b>'+x[1]+'</b>').join(' · '):'Sem trimestres lançados.';
+  return `<div class="panel fnd" data-tk="${esc(tk)}"><div class="ph"><div><h2>${esc(tk)}${pos[tk]?' <span class="tagp">em carteira</span>':''}${o&&o.def?' <span class="tagp" style="border-color:var(--neg);color:var(--neg)">defasado</span>':''}</h2>
+   <div class="sub">${f.tipo==='banco'?'Banco':'Empresa'} · valores em ${f.moeda==='USD'?'US$':'R$'} milhões · <a href="#" data-fac="${esc(tk)}">${f.acoes?num(f.acoes,1)+' mi de ações':'informar nº de ações'}</a> · preço ${p?brl(p):'sem cotação'}${o&&o.mc?' · valor de mercado '+(f.moeda==='USD'?'US$ ':'R$ ')+num(o.mc,0)+' mi':''}</div><div class="sub" style="margin-top:4px">${mult}</div></div>
+   <div class="chips"><button class="btn" type="button" data-fnq="${esc(tk)}">+ trimestre</button></div></div>
+   <div class="tw"><table class="noenh fndT"><thead><tr><th class="l">Linha</th><th>12 meses</th>${qs.map(q=>{const n=f.q[q].nota||'';return `<th><button type="button" class="fq" data-fnota="${esc(tk)}|${esc(q)}" title="Nota do trimestre: ${NNOME[n]}. Clique para trocar." style="background:${n?'color-mix(in srgb,'+NCOR[n]+' 30%,var(--surface))':'transparent'}">${esc(q)}</button></th>`}).join('')}</tr></thead>
+   <tbody>${lin.map(l=>`<tr><td class="l">${esc((f.lin||{})[l[0]]||l[1])}</td><td><b>${nv(s12[l[0]],l[0])}</b>${FSOMA[l[0]]?'':' <span class="sub" title="Saldo do último trimestre">últ.</span>'}</td>${qs.map(q=>`<td class="fv" data-fv="${esc(tk)}|${esc(q)}|${l[0]}" title="Clique para editar">${nv(f.q[q][l[0]],l[0])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`};
+ $('#app').innerHTML=`<div class="ph"><div><h2 style="font-size:18px">Fundamentos</h2><div class="sub">Resultados por trimestre de cada empresa e os múltiplos calculados com o preço de agora. A coluna de 12 meses soma os quatro últimos trimestres (EBITDA, lucro, fluxo de caixa) ou usa o último saldo (dívida líquida, patrimônio). Clique num valor para editar, e no nome do trimestre para dar a nota: verde, amarelo, vermelho, sem nota.</div></div>
+  <div class="chips"><button class="btn" type="button" id="fNova">+ empresa</button></div></div>${tks.length?tks.map(bloco).join(''):'<div class="panel"><span class="sub">Nenhuma empresa cadastrada. Importe o arquivo de fundamentos ou clique em "+ empresa".</span></div>'}`;
+ const grava=()=>{ST.fund=Object.assign({},ST.fund);save();const y=scrollY;fundamentos();scrollTo(0,y)},app=$('#app');
+ $('#fNova').onclick=()=>{const t=(prompt('Código da ação (ex.: OPCT3):')||'').trim().toUpperCase();if(!t)return;if((ST.fund||{})[t])return alert('Já existe.');const banco=confirm('É banco? OK para banco, Cancelar para empresa comum.');ST.fund=Object.assign({},ST.fund,{[t]:{tipo:banco?'banco':'emp',moeda:'BRL',acoes:null,lin:{},q:{}}});grava()};
+ app.onclick=e=>{const a=e.target.closest('[data-fac]');if(a){e.preventDefault();const f=ST.fund[a.dataset.fac],v=prompt('Número de ações, em milhões:',f.acoes!=null?String(f.acoes).replace('.',','):'');if(v==null)return;const n=parseFloat(v.replace(/\./g,'').replace(',','.'));if(isFinite(n)&&n>0){f.acoes=n;grava()}return}
+  const nq=e.target.closest('[data-fnq]');if(nq){const f=ST.fund[nq.dataset.fnq],qs=Object.keys(f.q||{}).sort((x,y)=>qInfo(y).o-qInfo(x).o),u=qs[0]&&/^(\d)T(\d\d)$/.exec(qs[0]),sug=u?(+u[1]===4?'1T'+String(+u[2]+1).padStart(2,'0'):(+u[1]+1)+'T'+u[2]):'';const q=(prompt('Trimestre novo (ex.: 4T26):',sug)||'').trim().toUpperCase();if(!/^\dT\d\d$/.test(q))return;f.q=Object.assign({[q]:{}},f.q||{});grava();return}
+  const nt=e.target.closest('[data-fnota]');if(nt){const [t,q]=nt.dataset.fnota.split('|'),o=ST.fund[t].q[q],c=o.nota||'',nx={'':'g',g:'y',y:'r',r:''}[c];if(nx)o.nota=nx;else delete o.nota;grava();return}
+  const fv=e.target.closest('[data-fv]');if(fv){const [t,q,k]=fv.dataset.fv.split('|'),o=ST.fund[t].q[q],cur=o[k],v=prompt(t+' · '+q+' · '+((ST.fund[t].lin||{})[k]||k)+(k==='roe'?' (em %, ex.: 15,8)':' (em milhões)')+'. Deixe vazio para apagar.',cur!=null?String(k==='roe'?Math.round(cur*1e4)/100:cur).replace('.',','):'');if(v==null)return;const s=v.trim();if(!s){delete o[k]}else{const n=parseFloat(s.replace(/\./g,'').replace(',','.'));if(!isFinite(n))return;o[k]=k==='roe'?n/100:n;const L=ST.fund[t].lin=ST.fund[t].lin||{};if(!L[k])L[k]=(FLN.find(x=>x[0]===k)||[])[1]}grava()}}}
+
 function table(g){
- const hid=store.get('cols_'+g.id,null)||g.cols.filter(c=>!c[3]).map(c=>c[0]);
- const cols=g.cols.filter(c=>!hid.includes(c[0])),s=sortS[g.id]||{k:'valor',d:-1},sm=segMap(g);
+ const mu=g.id==='ac'&&acMode==='mul',GC=mu?C_MU:g.cols,hid=store.get('cols_'+g.id+(mu?'_mul':''),null)||GC.filter(c=>!c[3]).map(c=>c[0]);
+ const cols=GC.filter(c=>!hid.includes(c[0])),s=sortS[g.id]||{k:'valor',d:-1},sm=segMap(g);
  const fn=dimFn(g),flt=fn&&segF[g.id];let rows=g.rows.filter(r=>!flt||fn(r)===flt);if(s)rows.sort((a,b)=>{const x=a[s.k],y=b[s.k];return(x==null?1:y==null?-1:typeof x==='string'?x.localeCompare(y):x-y)*s.d});
  const wav=k=>{const a=rows.filter(r=>r[k]!=null);return a.length?sum(a,r=>r.valor*r[k])/sum(a,r=>r.valor):null};
  const tV=sum(rows,r=>r.valor),tR=sum(rows,r=>r.rent);
  const tot={valor:tV,rent:tR,rentp:tR/(tV-tR),pgr:sum(rows,r=>r.pgr),pc:sum(rows,r=>r.pc),pg:tV/TOTAL,aplic:sum(rows,r=>r.aplic)||null,valorUsd:sum(rows,r=>r.valorUsd)||null,rentUsd:g.id==='ex'?sum(rows,r=>r.rentUsd):null,dyM:wav('dyM'),dy12:wav('dy12'),pvp:wav('pvp')};
  const W=colW[g.id],wOf=c=>W[c[0]]||110,ex=g.id==='ex';
- return `<div class="grp" data-g="${g.id}"><div class="gh"><div><h3>${g.t}</h3><span class="sub">${g.rows.length} ${g.rows.length===1?'posição':'posições'} · ${ex?`<b>US$ ${num(g.valor/D.usd)}</b> = ${brl(g.valor)} com dólar a R$ ${num(D.usd,4)}`:`<b>${brl(g.valor)}</b>`} · rent. <b class="${sg(g.rent)}">${ex?'US$ '+num(g.rent/D.usd):brl(g.rent)} (${pct(g.rent/g.base)})</b></span></div>
- <div class="pop"><button class="btn" data-menu>Colunas</button><div class="menu" hidden>${g.cols.slice(1).map(c=>`<label><input type="checkbox" id="ck_${g.id}_${c[0]}" data-col="${c[0]}" ${hid.includes(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div></div>
+ return `<div class="grp" data-g="${g.id}"><div class="gh"><div><h3>${g.t}</h3><span class="sub">${g.rows.length} ${g.rows.length===1?'posição':'posições'} · ${ex?`<b>US$ ${num(g.valor/D.usd)}</b> = ${brl(g.valor)} com dólar a R$ ${num(D.usd,4)}`:`<b>${brl(g.valor)}</b>`} · rent. <b class="${sg(g.rent)}">${ex?'US$ '+num(g.rent/D.usd):brl(g.rent)} (${pct(g.rent/g.base)})</b>${(b=>g.id==='ac'&&b?` · beta <b title="Média dos betas ponderada pelo valor de cada posição. Cobre ${pct(b.cob)} da carteira direta; o que não tem beta fica de fora.">${num(b.v,2)}</b>`:'')(g.id==='ac'?betaCart(g.rows):null)}</span></div>
+ <div class="pop">${g.id==='ac'?`<span class="chips" style="display:inline-flex;margin-right:8px;vertical-align:middle"><button type="button" data-acmode="pos" aria-pressed="${!mu}">Posição</button><button type="button" data-acmode="mul" aria-pressed="${mu}">Múltiplos</button></span>`:''}<button class="btn" data-menu>Colunas</button><div class="menu" hidden>${GC.slice(1).map(c=>`<label><input type="checkbox" id="ck_${g.id}_${c[0]}" data-col="${c[0]}" ${hid.includes(c[0])?'':'checked'}>${c[1]}</label>`).join('')}</div></div></div>
  ${bar(g)}
  <div class="tw"><table ${W?`style="table-layout:fixed;width:${sum(cols,wOf)}px"`:''}>${W?`<colgroup>${cols.map(c=>`<col style="width:${wOf(c)}px">`).join('')}</colgroup>`:''}<thead><tr>${cols.map(c=>`<th tabindex="0" data-k="${c[0]}" class="${c[2]==='txt'||c[0]==='risco'?'l':''}">${c[1]}${s&&s.k===c[0]?(s.d>0?' ↑':' ↓'):''}<span class="rs"></span></th>`).join('')}</tr></thead>
- <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}${sm&&sm.col===c[0]&&sm.map[sm.fn(r)]?` style="background:color-mix(in srgb,${sm.map[sm.fn(r)]} 26%,var(--surface))"`:''}>${taxaC(c,r,F[c[2]](r[c[0]],r,g))}${cotMk(c,r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}</td>`).join('')}</tr>`).join('')}</tbody>
+ <tbody>${rows.map(r=>`<tr>${cols.map((c,i)=>`<td${tdA(c,r,i)}${sm&&sm.col===c[0]&&sm.map[sm.fn(r)]?` style="background:color-mix(in srgb,${sm.map[sm.fn(r)]} 26%,var(--surface))"`:''}>${taxaC(c,r,F[c[2]](r[c[0]],r,g))}${cotMk(c,r,g)}${c[0]==='teto'&&(ST.tetos[r.t]||{}).nota?' •':''}${c[0]==='teto'&&r.tetoM&&r.teto&&Math.abs(r.tetoM/r.teto-1)>.05?` <span title="O múltiplo alvo salvo hoje dá ${brl(r.tetoM)}. Clique no teto para revisar." style="color:var(--k2);font-weight:700">↻</span>`:''}</td>`).join('')}</tr>`).join('')}</tbody>
  <tfoot><tr>${cols.map((c,i)=>`<td>${i===0?(flt?'Subtotal '+esc(flt):'Total'):tot[c[0]]!=null?F[c[2]](tot[c[0]],null,g):''}</td>`).join('')}</tr></tfoot></table></div>${ENCG[g.id]!=null?`<div class="sub">Rentabilidade total deste grupo, com as encerradas: aberta <b class="${sg(g.rent)}">${brl(g.rent,0)}</b> + encerrada <b class="${sg(ENCG[g.id])}">${brl(ENCG[g.id],0)}</b> = <b class="${sg(g.rent+ENCG[g.id])}">${brl(g.rent+ENCG[g.id],0)}</b>${ex&&D.totais.fxCaixa?`. Efeito do câmbio sobre os dólares remetidos: <b class="${sg(D.totais.fxCaixa)}">${brl(D.totais.fxCaixa,0)}</b>`:''}</div>`:''}</div>`}
 function dyC(c){const P=D.prov12,v=c.id==='acoes'?[P.acoes,c.g[0].valor,'R$ ','carteira direta']:c.id==='fiis'?[P.fiis,c.valor,'R$ ','classe']:c.id==='ext'?[P.extUsd,c.g[0].valor/D.usd,'US$ ','stocks e ETFs']:null;
  return v&&v[0]!=null?`<span class="m num x" title="Proventos recebidos nos últimos 12 meses (${v[3]}) sobre o valor atual"><small>DY 12m</small>${pct(v[0]/v[1],1)} · ${v[2]}${num(v[0],0)}</span>`:''}
 function posicoes(menuOf){
  [...D.acoes,...D.exterior].forEach(r=>{if(r.teto0===undefined)r.teto0=r.teto;const o=ST.tetos[r.t];r.teto=o&&o.v!=null?o.v:r.teto0;r.desc=r.teto?(r.preco-r.teto)/r.teto:null;if(D.acoes.includes(r)&&/^(Índice|Caixa)$/.test(r.setor||'')){r.teto=r.preco;r.desc=0}});
- const open=store.get('open',['rf','acoes','fiis','ext','caixa']);
+ fundRows();const open=store.get('open',['rf','acoes','fiis','ext','caixa']);
  $('#app').innerHTML=kpiStrip(NOW)+`<div class="ph"><div><h2 style="font-size:18px">Posições abertas</h2><div class="sub">Clique no título da coluna para ordenar e arraste a borda direita do título para mudar a largura. Em Colunas tu escolhe o que aparece. Passe o mouse na nota de risco para ver os quatro critérios e clique nela para editar. Clique no nome do ativo para marcar em amarelo ou vermelho, e no preço-teto para editar com anotação.${window.COT_AP?' <i class="cotd on"></i> ao lado do preço ou do valor: atualizado pelo robô. <i class="cotd"></i>: valor do último fechamento.':''}</div></div></div>`+
  CLS.filter(c=>c.valor).map(c=>`<details class="cls" data-c="${c.id}" ${open.includes(c.id)?'open':''}><summary><i class="dot" style="background:var(${c.c})"></i><span class="nm">${c.nm}</span>
  <span class="m num"><small>Valor</small>${brl(c.valor)}</span><span class="m num x"><small>% global</small>${pct(c.valor/TOTAL)}</span><span class="m num x"><small>Aberta</small><span class="${sg(c.rent)}">${brl(c.rent,0)}</span></span><span class="m num x"><small>Encerrada</small><span class="${sg(ENC[c.id])}">${brl(ENC[c.id],0)}</span></span><span class="m num"><small>Rent. total</small><b class="${sg(c.rent+ENC[c.id])}">${brl(c.rent+ENC[c.id],0)}</b></span>${dyC(c)}<span class="m x"><small>Risco</small>${riskPill(c.risco)}</span></summary>${c.g.map(table).join('')}</details>`).join('');
@@ -875,14 +928,14 @@ function posicoes(menuOf){
   const ap=()=>{tb.style.tableLayout='fixed';tb.style.width=sum(ths,x=>W[x.dataset.k]||110)+'px';let cg=tb.querySelector('colgroup');if(!cg){cg=document.createElement('colgroup');ths.forEach(()=>cg.appendChild(document.createElement('col')));tb.prepend(cg)}[...cg.children].forEach((c,i)=>c.style.width=(W[ths[i].dataset.k]||110)+'px')};
   const mv=ev=>{W[k]=Math.max(36,w0+ev.clientX-x0);ap()},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)};
- app.onclick=e=>{if(e.target.closest('.rs'))return;const dm=e.target.closest('[data-dim]');const sg2=e.target.closest('[data-seg]');if(sg2){const gid=sg2.closest('.grp').dataset.g,v=sg2.dataset.seg;segF[gid]=v&&segF[gid]!==v?v:undefined;return keep()}
+ app.onclick=e=>{if(e.target.closest('.rs'))return;const am=e.target.closest('[data-acmode]');if(am){acMode=am.dataset.acmode;store.set('acMode',acMode);return keep()}const dm=e.target.closest('[data-dim]');const sg2=e.target.closest('[data-seg]');if(sg2){const gid=sg2.closest('.grp').dataset.g,v=sg2.dataset.seg;segF[gid]=v&&segF[gid]!==v?v:undefined;return keep()}
   if(dm){delete segF[dm.closest('.grp').dataset.g];dimSel[dm.closest('.grp').dataset.g]=+dm.dataset.dim;store.set('dimSel',dimSel);return keep()}
   const fl=e.target.closest('td[data-flag]');if(fl){const k=fl.dataset.flag,c=ST.flags[k];ST.flags=Object.assign({},ST.flags);if(c==='r')delete ST.flags[k];else ST.flags[k]=c==='y'?'r':'y';save();return keep()}
   const te=e.target.closest('td[data-teto]');if(te)return tetoEd(te.dataset.teto);const rk=e.target.closest('td[data-risco]');if(rk)return riscoEd(rk.dataset.risco);const b=e.target.closest('[data-menu]');
   document.querySelectorAll('.menu').forEach(x=>{if(!(b&&x===b.nextElementSibling)&&!x.contains(e.target))x.hidden=true});
   if(b){b.nextElementSibling.hidden=!b.nextElementSibling.hidden;return}
   const th=e.target.closest('th');if(th){const g=th.closest('.grp').dataset.g,s=sortS[g];sortS[g]={k:th.dataset.k,d:s&&s.k===th.dataset.k?-s.d:-1};keep()}};
- app.onchange=e=>{const c=e.target.dataset.col;if(!c)return;const gid=e.target.closest('.grp').dataset.g;store.set('cols_'+gid,[...e.target.closest('.menu').querySelectorAll('input:not(:checked)')].map(i=>i.dataset.col));keep(gid)};
+ app.onchange=e=>{const c=e.target.dataset.col;if(!c)return;const gid=e.target.closest('.grp').dataset.g;store.set('cols_'+gid+(gid==='ac'&&acMode==='mul'?'_mul':''),[...e.target.closest('.menu').querySelectorAll('input:not(:checked)')].map(i=>i.dataset.col));keep(gid)};
  document.querySelectorAll('details.cls').forEach(d=>d.ontoggle=()=>store.set('open',[...document.querySelectorAll('details.cls[open]')].map(x=>x.dataset.c)));
  if(menuOf){const m=$(`.grp[data-g="${menuOf}"] .menu`);if(m)m.hidden=false}
 }
@@ -1103,7 +1156,7 @@ function enh(tb,key){const all=[...tb.querySelectorAll('thead tr:last-child th')
  bar.firstChild.onclick=()=>{bar.lastChild.hidden=!bar.lastChild.hidden};bar.lastChild.onchange=()=>{hid.length=0;bar.lastChild.querySelectorAll('input:not(:checked)').forEach(x=>hid.push(x.dataset.l));store.set('th_'+key,hid);apply()}}
 function enhAll(){const v=location.hash.slice(1)||'visao';document.querySelectorAll('#app table').forEach((tb,i)=>{if(tb.dataset.enh||tb.closest('.grp')||tb.querySelector('#xBody')||tb.id==='cxT'||tb.id==='fxT'||tb.classList.contains('noenh'))return;tb.dataset.enh='1';try{enh(tb,v+'_'+i)}catch(e){}})}
 let enhT=null;new MutationObserver(()=>{clearTimeout(enhT);enhT=setTimeout(enhAll,30)}).observe(document.querySelector('#app'),{childList:true});
-const V={visao,posicoes,historico,encerradas,extrato,fechamento,prova};
+const V={visao,posicoes,fundamentos,historico,encerradas,extrato,fechamento,prova};
 function render(){charts.splice(0).forEach(c=>c.destroy());const app=$('#app');app.onclick=app.onchange=app.onpointerdown=null;const v=location.hash.slice(1);const k=V[v]?v:'visao';
  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));V[k]()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
@@ -1114,7 +1167,7 @@ new MutationObserver(render).observe(document.documentElement,{attributes:true,a
 render();renderNotes();
 (async()=>{dbState='wait';renderNotes();try{const db=await (window.claude&&window.claude.use?window.claude.use('db'):null);if(!db){dbState='local';return renderNotes()}
  dbRef=db.doc('estado/carteira');const s=await dbRef.get(),v=unwrap(s);
- if(v){const c=JSON.parse(JSON.stringify(v));ST={notas:typeof c.notas==='string'?c.notas:'',flags:c.flags&&typeof c.flags==='object'?c.flags:{},tetos:c.tetos&&typeof c.tetos==='object'?c.tetos:{},movs:Array.isArray(c.movs)?c.movs:[],pil:c.pil&&typeof c.pil==='object'?c.pil:{},cod:c.cod&&typeof c.cod==='object'?c.cod:{},rfNovos:c.rfNovos&&typeof c.rfNovos==='object'?c.rfNovos:{},riscos:c.riscos&&typeof c.riscos==='object'?c.riscos:{},riscoObs:c.riscoObs&&typeof c.riscoObs==='object'?c.riscoObs:{}};dbState='db'}else dbState=(!s||s.exists===false||(typeof s.exists==='function'&&!s.exists()))?'db':'local';
+ if(v){const c=JSON.parse(JSON.stringify(v));ST={notas:typeof c.notas==='string'?c.notas:'',flags:c.flags&&typeof c.flags==='object'?c.flags:{},tetos:c.tetos&&typeof c.tetos==='object'?c.tetos:{},movs:Array.isArray(c.movs)?c.movs:[],pil:c.pil&&typeof c.pil==='object'?c.pil:{},cod:c.cod&&typeof c.cod==='object'?c.cod:{},rfNovos:c.rfNovos&&typeof c.rfNovos==='object'?c.rfNovos:{},riscos:c.riscos&&typeof c.riscos==='object'?c.riscos:{},riscoObs:c.riscoObs&&typeof c.riscoObs==='object'?c.riscoObs:{},fund:c.fund&&typeof c.fund==='object'?c.fund:{}};dbState='db'}else dbState=(!s||s.exists===false||(typeof s.exists==='function'&&!s.exists()))?'db':'local';
  store.set('ST',ST);renderNotes();render()}catch(e){dbState='local';renderNotes()}})();
 
 }
@@ -1141,7 +1194,7 @@ function carga(u){gate('<p>Banco vazio. Envie o arquivo <b>carga.json</b> para f
    M.textContent='Gravando no banco…';await jset('dados/pb',c.pb);await jset('dados/demo',c.demo);await jset('dados/mov',c.mov);if(c.estado)await jset('estado/carteira',c.estado);await jset('dados/base',c.base);
    M.textContent='Pronto. Abrindo…';location.reload()}catch(x){M.textContent='Não deu certo: '+(x&&x.message||x)}}}
 function robo(C,u){const d=document.createElement('div');d.id='robo';const n=document.getElementById('notes');n.parentNode.insertBefore(d,n);
- let t='Cotações: sem dados do robô.';const VER='02/12 10:47';
+ let t='Cotações: sem dados do robô.';const VER='02/12 14:23';
  if(C){const a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,nb=Object.keys(C.b3||{}).length,ne=Object.keys(C.ext||{}).length,ne2=(C.erros||[]).length,na=(C.alertas||[]).length;
   t='Cotações do robô: '+a.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+nb+' da B3 · '+ne+' do exterior'+(ne2?' · '+ne2+' erro(s)':'')+(na?' · '+na+' alerta(s)':'')+(hrs>96?' · parado há mais de 4 dias':'')}
  if(C){const hm=x=>x.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),a=new Date(C.atualizado),hrs=(Date.now()-a)/36e5,er=(C.erros||[]).length,na=(C.alertas||[]).length;
@@ -1166,6 +1219,7 @@ function robo(C,u){const d=document.createElement('div');d.id='robo';const n=doc
     if(P.fluxoHistMes||P.pbBase||P.pbAcomp9){
       if(P.fluxoHistMes){const bs=await jdoc('dados/base');bs.fluxoHist=Object.assign({},bs.fluxoHist,P.fluxoHistMes);await jset('dados/base',bs);msg.push(Object.keys(P.fluxoHistMes).length+' mês(es) da matriz de fluxo corrigido(s)')}
       if(P.pbBase||P.pbAcomp9){const pb=await jdoc('dados/pb');let n=0;Object.entries(P.pbBase||{}).forEach(([t,v])=>{const r=(pb.base||[]).find(x=>x.t===t);if(r){Object.assign(r,v);n++}});if(P.pbAcomp9)pb.acomp9=Object.assign({},pb.acomp9,P.pbAcomp9);await jset('dados/pb',pb);msg.push('saldo de partida de set/26 corrigido ('+n+' ativo)')}}
+    if(P.fund){const es=(await jdoc('estado/carteira'))||{};es.fund=Object.assign({},es.fund||{},P.fund);await jset('estado/carteira',es);try{localStorage.removeItem('ST')}catch(x){}msg.push(Object.keys(P.fund).length+' empresa(s) com fundamentos')}
     if(P.fechNu){for(const m in P.fechNu){const a=P.fechNu[m],d=await jdoc('fech/'+m);if(!d){msg.push('mês '+m+' não está fechado, nada alterado');continue}const e=((d.man&&d.man.nu)||[]).find(x=>x.tipo===a.tipo&&Math.abs(Math.abs(+x.v||0)-a.de)<.01);
       if(e){e.v=(+e.v<0?-1:1)*a.para;if(a.ap!=null)e.ap=a.ap;await jset('fech/'+m,d);msg.push('caixa Nubank de '+m+': '+a.tipo.toLowerCase()+' de '+a.de+' corrigido para '+a.para)}else msg.push('não achei em '+m+' o lançamento de '+a.de+' (pode já ter sido corrigido)')}}
     if(P.riscoObs){const es=(await jdoc('estado/carteira'))||{};es.riscoObs=Object.assign({},P.riscoObs,es.riscoObs||{});await jset('estado/carteira',es);try{localStorage.removeItem('ST')}catch(x){}msg.push(Object.keys(P.riscoObs).length+' observação(ões) de risco')}
