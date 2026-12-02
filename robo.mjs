@@ -66,10 +66,21 @@ async function brapi(sym) {          // plano grátis: 1 ativo por chamada, 1 ch
 }
 const HG_KEY = process.env.HG_KEY || '';
 async function hgbrasil(sym) {       // HG Brasil Finance: plano grátis de 400 pedidos por dia, 1 ativo por chamada
-  const j = await pega('https://api.hgbrasil.com/v2/finance/quotes?tickers=' + encodeURIComponent('B3:' + sym) + '&key=' + encodeURIComponent(HG_KEY));
-  const x = j.results && j.results[0], v = x && x.quote && x.quote.value;
-  if (typeof v !== 'number' || !(v > 0)) throw new Error('resposta sem preço' + (j.metadata && j.metadata.key_status ? ' (chave: ' + j.metadata.key_status + ')' : ''));
-  return { p: v, ant: x.market && x.market.previous_value, t: x.quote.updated_at };
+  const corta = j => JSON.stringify(j).replace(/"key"\s*:\s*"[^"]*"/g, '"key":"..."').slice(0, 260);
+  let det = '';
+  try {                              // serviço novo (v2)
+    const j = await pega('https://api.hgbrasil.com/v2/finance/quotes?tickers=' + encodeURIComponent('B3:' + sym) + '&key=' + encodeURIComponent(HG_KEY));
+    const x = j.results && j.results[0], v = x && x.quote && x.quote.value;
+    if (typeof v === 'number' && v > 0) return { p: v, ant: x.market && x.market.previous_value, t: x.quote.updated_at };
+    det = 'v2: ' + corta(j);
+  } catch (e) { det = 'v2: ' + String(e.message).slice(0, 120); }
+  try {                              // serviço antigo (v1), ainda documentado para ações
+    const j = await pega('https://api.hgbrasil.com/finance/stock_price?key=' + encodeURIComponent(HG_KEY) + '&symbol=' + encodeURIComponent(sym.toLowerCase()));
+    const x = j.results && (j.results[sym] || j.results[sym.toUpperCase()] || Object.values(j.results)[0]), v = x && x.price;
+    if (typeof v === 'number' && v > 0) return { p: v, ant: typeof x.change_percent === 'number' ? Math.round(v / (1 + x.change_percent / 100) * 100) / 100 : undefined, t: x.updated_at };
+    det += ' | v1: ' + corta(j);
+  } catch (e) { det += ' | v1: ' + String(e.message).slice(0, 120); }
+  throw new Error(det);
 }
 async function sgs(serie, n) {        // o Banco Central às vezes não responde: insiste mais 2 vezes com pausa maior
   let err;
@@ -111,7 +122,7 @@ async function main() {
       continue;
     }
     let fonte = 'brapi', eHG = '';
-    if (HG_KEY && linhas.length) { try { q = await hgbrasil(r.t); fonte = 'hgbrasil'; } catch (e) { eHG = 'HG Brasil: ' + String(e.message).slice(0, 100); } await pausa(300); }
+    if (HG_KEY && linhas.length) { try { q = await hgbrasil(r.t); fonte = 'hgbrasil'; } catch (e) { eHG = 'HG Brasil: ' + String(e.message).slice(0, 600); } await pausa(300); }
     if (!q && TOKEN && linhas.length) { try { q = await brapi(r.t); } catch (e) { erros.push(r.t + ': ' + (eHG ? eHG + ' / brapi: ' : '') + String(e.message).slice(0, 120)); } await pausa(300); }
     else if (!q && eHG) erros.push(r.t + ': ' + eHG);
     if (q) {
