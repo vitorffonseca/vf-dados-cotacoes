@@ -1,6 +1,6 @@
 // Robô de cotações. Grava dados/cotacoes.json.
 // Lista de ativos, classe, setor e VP: planilha Google (uma linha por ativo).
-// Preços da B3 e Ibovespa: brapi. Exterior e IFIX: planilha (Google Finance).
+// Preços: planilha (Google Finance). A brapi cobre só o que a planilha não traz (hoje BITH11, LFTB11 e o Ibovespa).
 // Dólar PTAX, CDI e IPCA: Banco Central.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execSync } from 'node:child_process';
@@ -16,6 +16,10 @@ const FUNDOS = {
   '45.756.473/0001-51': 'XP Balanceado FGTS Carteira Livre',
   '63.986.683/0001-18': 'WHG Long Biased IX FIC FIA'
 };
+// Ativos da B3 que a planilha Google não traz e que valem consulta externa (HG Brasil primeiro, brapi de reserva)
+const EXTERNOS = new Set(['LFTB11']);
+// Ativos sem preço na planilha que não interessam mais: ficam fora das consultas e não geram alerta
+const IGNORAR = new Set(['BITH11']);
 const erros = [], alertas = [];
 
 const lerJson = async (p, pad) => { try { return JSON.parse(await readFile(p, 'utf8')); } catch { return pad; } };
@@ -60,6 +64,13 @@ async function brapi(sym) {          // plano grátis: 1 ativo por chamada, 1 ch
   if (!x || !x.data || typeof x.data.regularMarketPrice !== 'number') throw new Error('resposta sem preço');
   return { p: x.data.regularMarketPrice, ant: x.data.regularMarketPreviousClose, t: x.data.regularMarketTime };
 }
+const HG_KEY = process.env.HG_KEY || '';
+async function hgbrasil(sym) {       // HG Brasil Finance: plano grátis de 400 pedidos por dia, 1 ativo por chamada
+  const j = await pega('https://api.hgbrasil.com/v2/finance/quotes?tickers=' + encodeURIComponent('B3:' + sym) + '&key=' + encodeURIComponent(HG_KEY));
+  const x = j.results && j.results[0], v = x && x.quote && x.quote.value;
+  if (typeof v !== 'number' || !(v > 0)) throw new Error('resposta sem preço' + (j.metadata && j.metadata.key_status ? ' (chave: ' + j.metadata.key_status + ')' : ''));
+  return { p: v, ant: x.market && x.market.previous_value, t: x.quote.updated_at };
+}
 async function sgs(serie, n) {        // o Banco Central às vezes não responde: insiste mais 2 vezes com pausa maior
   let err;
   for (let i = 0; i < 3; i++) {
@@ -84,16 +95,27 @@ async function main() {
     out.cad = {}; linhas.forEach(r => { out.cad[r.t] = { cls: r.cls, setor: r.setor, vp: r.vp }; });
   } catch (e) { erros.push('planilha: ' + e.message); }
   const b3 = linhas.length ? linhas.filter(r => ehB3(r.t)) : Object.keys(out.b3).map(t => ({ t, g: null }));
-  const fora = linhas.filter(r => !ehB3(r.t));
+  const fora = linhas.filter(r => !ehB3(r.t) && r.t !== 'IBOV');
 
   // 2. B3 pela brapi (se falhar, usa o preço do Google como reserva)
-  if (!TOKEN) erros.push('BRAPI_TOKEN não configurado');
+  if (!TOKEN && !HG_KEY) erros.push('nem HG_KEY nem BRAPI_TOKEN configurados');
   const nb3 = {};
   for (const r of b3) {
     let q = null;
-    if (TOKEN) { try { q = await brapi(r.t); } catch (e) { erros.push(r.t + ': ' + e.message); } await pausa(300); }
+    // a planilha Google é a fonte principal; a brapi (1.000 pedidos grátis por mês) fica só para o que a planilha não traz
+    if (r.g != null) { nb3[r.t] = { p: r.g, ant: (out.b3[r.t] || {}).ant, t: new Date().toISOString(), f: 'google' }; continue; }
+    if (IGNORAR.has(r.t)) continue;
+    if (!EXTERNOS.has(r.t)) {          // sem preço na planilha e fora da lista de consulta externa: mantém o último preço e avisa
+      if (out.b3[r.t]) nb3[r.t] = { ...out.b3[r.t], velho: true };
+      if (linhas.length) alertas.push(r.t + ': sem preço na planilha Google nesta rodada (mantido o último)');
+      continue;
+    }
+    let fonte = 'brapi', eHG = '';
+    if (HG_KEY && linhas.length) { try { q = await hgbrasil(r.t); fonte = 'hgbrasil'; } catch (e) { eHG = 'HG Brasil: ' + String(e.message).slice(0, 100); } await pausa(300); }
+    if (!q && TOKEN && linhas.length) { try { q = await brapi(r.t); } catch (e) { erros.push(r.t + ': ' + (eHG ? eHG + ' / brapi: ' : '') + String(e.message).slice(0, 120)); } await pausa(300); }
+    else if (!q && eHG) erros.push(r.t + ': ' + eHG);
     if (q) {
-      nb3[r.t] = { ...q, f: 'brapi' };
+      nb3[r.t] = { ...q, f: fonte };
       if (r.g != null && Math.abs(r.g / q.p - 1) > 0.03) alertas.push(`${r.t}: brapi ${q.p} x Google ${r.g}`);
     } else if (r.g != null) nb3[r.t] = { p: r.g, f: 'google' };
     else if (out.b3[r.t]) nb3[r.t] = { ...out.b3[r.t], velho: true };
@@ -102,10 +124,12 @@ async function main() {
 
   // 3. Ibovespa pela brapi
   let dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);   // data de Brasília
-  if (TOKEN) try {
+  const ibG = linhas.find(r => r.t === 'IBOV' && r.g != null);   // se a planilha tiver uma linha IBOV, nem chama a brapi
+  if (ibG) { out.indices.IBOV = { p: ibG.g, f: 'google' }; out.ibovDia[dia] = ibG.g; }
+  else if (TOKEN) try {
     const q = await brapi('^BVSP'); out.indices.IBOV = q;
     if (q.t) { dia = q.t.slice(0, 10); out.ibovDia[dia] = q.p; }
-  } catch (e) { erros.push('Ibovespa: ' + e.message); }
+  } catch (e) { erros.push('Ibovespa: ' + String(e.message).slice(0, 120)); }
 
   // 4. Exterior, IFIX e dólar de mercado pela planilha
   const next = {};
