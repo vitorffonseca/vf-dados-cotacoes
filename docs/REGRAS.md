@@ -74,6 +74,7 @@ Decisões que o Vitor já tomou. Não mudar sem perguntar.
 - Beta da carteira: média ponderada pelo valor, só na Carteira direta. Ativo sem beta fica de fora e os pesos são reajustados.
 - Preço-teto por múltiplo alvo: a página mostra o preço implícito, mas o teto só muda se o Vitor clicar em "Usar este preço". Nunca atualizar sozinho.
 - Setor vem da coluna Setor da aba Cotações da planilha Google.
+- Filtros da aba Fundamentos: dá para marcar vários setores ao mesmo tempo (aparecem as empresas de qualquer um deles). "Só em carteira" e "Ocultar defasados" são botões à parte e se combinam com os setores. "Todos" limpa setores e carteira. A escolha fica guardada no navegador.
 
 ## Tela
 
