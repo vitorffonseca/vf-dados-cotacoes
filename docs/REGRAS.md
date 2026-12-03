@@ -43,7 +43,7 @@ Decisões que o Vitor já tomou. Não mudar sem perguntar.
 
 ## Fundos e previdência
 
-- Valor = cotas x cota da CVM. As cotas têm data de referência. Aplicação feita depois dessa data vira cotas pela cota do dia da aplicação.
+- Valor = cotas x cota da CVM. As cotas têm data de referência. Aplicação feita **a partir** dessa data (inclusive o próprio dia) vira cotas pela cota do dia da aplicação e soma à quantidade informada. Se ainda não existir cota da CVM daquele dia, soma o valor aplicado como está, até a cota sair. Por isso a quantidade de cotas informada não deve incluir aplicações da própria data de referência.
 - A cota da CVM só substitui o valor do extrato da corretora quando for de data igual ou posterior ao fim do mês do extrato.
 - O extrato do BTG traz a quantidade de cotas. O da XP não traz.
 
